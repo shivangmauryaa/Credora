@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Product checker · Credora</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%3Crect%20width%3D'200'%20height%3D'200'%20rx%3D'44'%20fill%3D'%230B0622'%2F%3E%3Cg%20transform%3D'translate(0%206)'%3E%3Cpath%20d%3D'M100%2014L32%2053V96C32%20126%2052%20148%20100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L130%20110.5L100%20128L70%20110.5V75.5L100%2058L130%2075.5L168%2053Z'%20fill%3D'%233B5BFF'%2F%3E%3Cpath%20d%3D'M100%2014L32%2053L51%2064.25L100%2036Z'%20fill%3D'%233A63F0'%2F%3E%3Cpath%20d%3D'M100%2014L168%2053L149%2064.25L100%2036Z'%20fill%3D'%236B74FA'%2F%3E%3Cpath%20d%3D'M32%2053V96C32%20126%2052%20148%20100%20174V151C64%20132%2051%20119%2051%20101V64.25Z'%20fill%3D'%232D5CF2'%2F%3E%3Cpath%20d%3D'M100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L144.5%20119C137%20130%20124%20138.4%20100%20151Z'%20fill%3D'%232954D9'%2F%3E%3Cpath%20d%3D'M100%2036L51%2064.25L70%2075.5L100%2058Z'%20fill%3D'%23B49BFF'%2F%3E%3Cpath%20d%3D'M51%2064.25V101C51%20119%2064%20132%20100%20151V128L70%20110.5V75.5Z'%20fill%3D'%23B68AFF'%2F%3E%3Cpath%20d%3D'M100%20151C124%20138.4%20137%20130%20144.5%20119L130%20110.5L100%20128Z'%20fill%3D'%23BDA4FF'%2F%3E%3Cpath%20d%3D'M100%2036L130%2075.5L100%2058Z'%20fill%3D'%239994FF'%2F%3E%3Cpath%20d%3D'M100%2036L149%2064.25L130%2075.5Z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <meta name="description" content="AI-powered Amazon product and fake review analyzer. Paste any Amazon URL for a complete trust report.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=block">
+  <script>document.documentElement.classList.add('anim');</script>
+  <style>
+    /* ============================================================
+       RESET & DESIGN TOKENS (OBSIDIAN DARK GLASSMORPHISM)
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid #F8B285;
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    :root {
+      --font-text: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Inter, var(--font-text);
+
+      --bg-obsidian: #0a0d12;
+      --glass-bg: rgba(34, 34, 38, .88);
+      --glass-strong: rgba(41, 41, 45, .92);
+      --glass-border: rgba(214, 228, 255, .14);
+      --glass-border-soft: rgba(255, 255, 255, .08);
+
+      --accent-grad: linear-gradient(163deg, #FBBC94 0%, #F49D70 46%, #E88654 100%);
+      --accent: #F49D70;
+      --accent-soft: #FBBC94;
+      --muted: #98999F;
+      --dim: #73747A;
+
+      --grade-a: #34D399;
+      --grade-b: #60A5FA;
+      --grade-c: #FBBF24;
+      --grade-d: #FB923C;
+      --grade-f: #F87171;
+
+      --e-primary: cubic-bezier(.16, 1, .3, 1);
+      --e-soft: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-obsidian);
+      color: #fff;
+      font-family: var(--font-text);
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: geometricPrecision;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       FIXED AMBIENT VIDEO STAGE & SCRIM
+       ============================================================ */
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      z-index: 0;
+    }
+
+    .stage-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(10, 13, 18, .26) 0%, rgba(10, 13, 18, .76) 100%);
+      transition: background .45s var(--e-soft);
+      pointer-events: none;
+    }
+
+    body.has-report .stage-scrim {
+      background: linear-gradient(180deg, rgba(10, 13, 18, .72) 0%, rgba(10, 13, 18, .88) 45%, rgba(10, 13, 18, .94) 100%);
+    }
+
+    /* ============================================================
+       MAIN SCROLLABLE FRAME & TOP NAVIGATION
+       ============================================================ */
+    .frame {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px clamp(18px, 4vw, 56px) 56px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 46px;
+      flex: none;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .mark {
+      width: 32px;
+      height: 32px;
+      flex: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: #fff;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .3);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      background: rgba(244, 157, 112, .14);
+      border: 1px solid rgba(244, 157, 112, .26);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .links a {
+      font-size: 14.5px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, .84);
+      transition: opacity .18s ease, color .18s ease;
+    }
+
+    .links a:hover {
+      color: #fff;
+      opacity: .78;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 520;
+      letter-spacing: -0.01em;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      background: linear-gradient(180deg, #3d3d3f 0%, #1d1d20 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 2px 14px rgba(0, 0, 0, .28);
+      transition: filter .18s ease, transform .12s ease;
+    }
+
+    .cta:hover { filter: brightness(1.16); }
+    .cta:active { transform: translateY(1px); }
+
+    /* ============================================================
+       HERO & AMAZON URL COMPOSER CARD
+       ============================================================ */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 40px 0 40px;
+      transition: padding .45s var(--e-primary), gap .45s var(--e-primary);
+    }
+
+    body.has-report .hero {
+      flex: 0 0 auto;
+      justify-content: flex-start;
+      padding: 24px 0 20px;
+      gap: 14px;
+    }
+
+    .hero-head {
+      text-align: center;
+      max-width: 720px;
+    }
+
+    .h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.8vw, 46px);
+      font-weight: 420;
+      line-height: 1.12;
+      letter-spacing: -0.018em;
+      color: #fff;
+      text-shadow: 0 2px 22px rgba(0, 0, 0, .35);
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      font-size: 15px;
+      color: rgba(255, 255, 255, .74);
+      line-height: 1.5;
+    }
+
+    body.has-report .hero-head {
+      display: none;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      border-radius: 24px;
+      padding: 20px 22px 16px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(26px) saturate(112%);
+      -webkit-backdrop-filter: blur(26px) saturate(112%);
+      box-shadow: inset 0 0 0 1px var(--glass-border), 0 22px 60px rgba(0, 0, 0, .38);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: max-width .45s var(--e-primary), box-shadow .2s ease;
+    }
+
+    body.has-report .card {
+      max-width: 100%;
+      border-radius: 20px;
+      padding: 14px 18px;
+      gap: 12px;
+    }
+
+    .card:focus-within {
+      box-shadow: inset 0 0 0 1px rgba(248, 178, 133, .46), 0 24px 64px rgba(0, 0, 0, .46);
+    }
+
+    .url-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .url-icon {
+      color: var(--accent);
+      flex: none;
+      width: 19px;
+      height: 19px;
+      opacity: .92;
+    }
+
+    .url-input {
+      width: 100%;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: #fff;
+      caret-color: var(--accent-soft);
+      outline: none;
+    }
+
+    .url-input::placeholder {
+      color: #8B8C8E;
+    }
+
+    .clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .07);
+      cursor: pointer;
+      flex: none;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .clear-btn.visible { display: inline-flex; }
+    .clear-btn:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+
+    /* COMPOSER BOTTOM TOOLBAR */
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .api-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      color: #C2C3C8;
+      background: rgba(255, 255, 255, .045);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .api-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--grade-c);
+      box-shadow: 0 0 8px rgba(251, 191, 36, .6);
+      flex: none;
+      transition: background .25s ease, box-shadow .25s ease;
+    }
+
+    .api-dot.online {
+      background: var(--grade-a);
+      box-shadow: 0 0 8px rgba(52, 211, 153, .75);
+    }
+
+    .api-dot.offline {
+      background: var(--grade-c);
+      box-shadow: 0 0 8px rgba(251, 191, 36, .6);
+    }
+
+    .api-url-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #D4D5DA;
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .config-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #D1D2D8;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .10);
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease;
+    }
+
+    .config-btn:hover {
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+    }
+
+    /* INLINE API CONFIG DRAWER */
+    .api-config-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(10, 13, 18, .55);
+      border: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .api-config-row.open {
+      display: flex;
+    }
+
+    .api-config-input {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #fff;
+      outline: none;
+    }
+
+    .api-save-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #161210;
+      background: var(--accent-grad);
+      cursor: pointer;
+      flex: none;
+    }
+
+    .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .07);
+      white-space: nowrap;
+    }
+
+    .domain-pill .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--grade-a);
+      box-shadow: 0 0 8px rgba(52, 211, 153, .7);
+      flex: none;
+    }
+
+    .send {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #161210;
+      white-space: nowrap;
+      background: var(--accent-grad);
+      box-shadow: 0 3px 14px rgba(210, 110, 60, .34);
+      cursor: pointer;
+      transition: filter .18s ease, transform .12s ease;
+    }
+
+    .send:hover { filter: brightness(1.07); }
+    .send:active { transform: scale(.96); }
+    .send:disabled { opacity: .55; cursor: not-allowed; }
+
+    .error-msg {
+      display: none;
+      font-size: 12.5px;
+      color: #FCA5A5;
+      background: rgba(248, 113, 113, .12);
+      border: 1px solid rgba(248, 113, 113, .28);
+      padding: 9px 13px;
+      border-radius: 10px;
+    }
+
+    .error-msg.visible { display: block; }
+
+    /* ============================================================
+       4-STEP SCANNING PROGRESS PANEL
+       ============================================================ */
+    .scanner {
+      display: none;
+      width: 100%;
+      max-width: 780px;
+      margin: 8px auto 0;
+      padding: 26px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, .35);
+    }
+
+    .scanner.visible { display: block; }
+
+    .scan-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .scan-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(251, 188, 148, .22);
+      border-top-color: var(--accent-soft);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+      flex: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .scan-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .scan-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      transition: width .35s var(--e-soft);
+    }
+
+    .scan-steps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .scan-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--dim);
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .05);
+      transition: all .25s ease;
+    }
+
+    .scan-step.active {
+      color: #fff;
+      border-color: rgba(248, 178, 133, .35);
+      background: rgba(244, 157, 112, .08);
+    }
+
+    .scan-step.done {
+      color: var(--grade-a);
+      border-color: rgba(52, 211, 153, .25);
+      background: rgba(52, 211, 153, .06);
+    }
+
+    /* ============================================================
+       COMPLETE IN-PAGE PRODUCT ANALYSIS DASHBOARD
+       ============================================================ */
+    .report {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      animation: panelUp .55s var(--e-primary) both;
+    }
+
+    .report.visible { display: flex; }
+
+    @keyframes panelUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* BACKEND FALLBACK / LIVE NOTICE BANNER */
+    .source-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .source-notice.amber {
+      display: flex;
+      color: #FDE68A;
+      background: rgba(251, 191, 36, .11);
+      border: 1px solid rgba(251, 191, 36, .28);
+    }
+
+    .source-notice.live {
+      display: flex;
+      color: #A7F3D0;
+      background: rgba(52, 211, 153, .11);
+      border: 1px solid rgba(52, 211, 153, .28);
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(115%);
+      -webkit-backdrop-filter: blur(26px) saturate(115%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .32);
+    }
+
+    /* PRODUCT HEADER CARD */
+    .prod-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .prod-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .09);
+      color: #D1D2D6;
+    }
+
+    .pill.asin {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent-soft);
+    }
+
+    .pill.source-live {
+      background: rgba(52, 211, 153, .14);
+      border-color: rgba(52, 211, 153, .30);
+      color: var(--grade-a);
+    }
+
+    .pill.source-preview {
+      background: rgba(251, 191, 36, .14);
+      border-color: rgba(251, 191, 36, .30);
+      color: var(--grade-c);
+    }
+
+    .prod-title {
+      font-size: clamp(18px, 2vw, 23px);
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      max-width: 780px;
+    }
+
+    .prod-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .prod-sub strong {
+      color: #ECECEF;
+      font-weight: 550;
+    }
+
+    .prod-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #E2E3E7;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .10);
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+
+    /* TOP 3 KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1.15fr;
+      gap: 16px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      flex: none;
+    }
+
+    .ring-box svg {
+      width: 104px;
+      height: 104px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, .09);
+      stroke-width: 9;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 276.46;
+      stroke-dashoffset: 276.46;
+      transition: stroke-dashoffset 1s var(--e-primary), stroke .3s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-num {
+      font-size: 26px;
+      font-weight: 650;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .ring-den {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 5px 11px;
+      border-radius: 9px;
+      margin-bottom: 8px;
+    }
+
+    .verdict-title {
+      font-size: 16px;
+      font-weight: 550;
+      margin-bottom: 5px;
+    }
+
+    .verdict-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .rating-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--glass-border-soft);
+    }
+
+    .rating-row.adjusted {
+      background: rgba(244, 157, 112, .08);
+      border-color: rgba(244, 157, 112, .25);
+    }
+
+    .r-name { font-size: 12.5px; color: var(--muted); }
+    .r-val { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; }
+    .r-star { color: #FBBF24; font-size: 16px; }
+
+    .delta-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .b-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .b-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .b-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      overflow: hidden;
+    }
+
+    .b-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width .9s var(--e-primary);
+    }
+
+    /* TWO-COLUMN AUDIT GRID */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 550;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .signal-card {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .035);
+      border: 1px solid var(--glass-border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .signal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .signal-name {
+      font-size: 12.5px;
+      font-weight: 550;
+      color: #ECECEF;
+    }
+
+    .status-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .status-pass { background: rgba(52, 211, 153, .14); color: var(--grade-a); }
+    .status-warn { background: rgba(251, 191, 36, .15); color: var(--grade-c); }
+    .status-flag { background: rgba(248, 113, 113, .15); color: var(--grade-f); }
+
+    .signal-detail {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* RATING DISTRIBUTION DUAL-BAR CHART */
+    .dist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dist-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dist-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dist-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .07);
+      overflow: hidden;
+    }
+
+    .dist-fill-raw {
+      height: 100%;
+      background: rgba(255, 255, 255, .32);
+      border-radius: 999px;
+      transition: width .8s var(--e-primary);
+    }
+
+    .dist-fill-adj {
+      height: 100%;
+      background: var(--accent-grad);
+      border-radius: 999px;
+      transition: width .9s var(--e-primary);
+    }
+
+    .dist-nums {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .dist-nums strong { color: #fff; font-weight: 550; }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 5px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* PROS & CONS */
+    .pc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pc-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #D9DADF;
+    }
+
+    .pc-ico {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex: none;
+      margin-top: 1px;
+    }
+
+    .pc-ico.pro { background: rgba(52, 211, 153, .16); color: var(--grade-a); }
+    .pc-ico.con { background: rgba(248, 113, 113, .16); color: var(--grade-f); }
+
+    /* SAMPLE REVIEW AUDIT */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .rev-card {
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .035);
+      border: 1px solid var(--glass-border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rev-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rev-author {
+      font-size: 12.5px;
+      font-weight: 550;
+    }
+
+    .rev-text {
+      font-size: 12.5px;
+      color: #C4C5CB;
+      line-height: 1.5;
+    }
+
+    .rev-reason {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 960px) {
+      .kpi-grid, .two-col, .pc-grid, .reviews-grid {
+        grid-template-columns: 1fr;
+      }
+      .links { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .signals-grid, .scan-steps { grid-template-columns: 1fr; }
+      .tools { flex-direction: column; align-items: stretch; }
+      .right { margin-left: 0; justify-content: space-between; }
+      .score-wrap { flex-direction: column; align-items: flex-start; }
+      .brand-tag { display: none; }
+      .api-url-text { max-width: 170px; }
+    }
+
+    /* ENTRANCE ANIMATION */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: none; }
+      }
+      html.anim .nav { animation: fadeUp .55s var(--e-soft) .05s both; }
+      html.anim .hero-head { animation: fadeUp .75s var(--e-primary) .16s both; }
+      html.anim .card { animation: fadeUp .8s var(--e-primary) .28s both; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Ambient Video Stage -->
+  <div class="stage">
+    <video class="stage-video" autoplay muted loop playsinline aria-hidden="true">
+      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_124724_bc041163-d651-425f-aea3-2acc1efc2c96.mp4" type="video/mp4">
+    </video>
+    <div class="stage-scrim"></div>
+  </div>
+
+  <!-- Main Content Frame -->
+  <div class="frame">
+    <!-- 1. Top Navigation -->
+    <header class="nav">
+      <div class="brand" id="homeBtn" role="button" tabindex="0" aria-label="Reset analyzer">
+        <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="17" cy="17" r="17" fill="#9C86CE"/>
+          <circle cx="17" cy="17" r="8.6" fill="#FFFFFF"/>
+          <circle cx="17" cy="17" r="3.7" fill="#151519"/>
+        </svg>
+        <span class="brand-name">Credora</span>
+        <span class="brand-tag">Review Engine</span>
+      </div>
+
+      <nav class="links" aria-label="Primary">
+        <a href="#" id="navAnalyze">Analyze</a>
+        <a href="#signalsSection" id="navSignals">Signals</a>
+        <a href="#" id="navBackend">Backend Status</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn-ghost" href="https://www.ratebud.ai/" target="_blank" rel="noopener noreferrer">RateBud ↗</a><button type="button" class="cta" id="resetBtn">New Scan</button>
+      </div>
+    </header>
+
+    <!-- 2. Centered Hero & URL Composer Card -->
+    <main class="hero">
+      <div class="hero-head">
+        <h1 class="h1">Check an Amazon product.</h1>
+        <p class="subtitle">Fetch the Amazon listing and check for a published RateBud grade.</p>
+      </div>
+
+      <form class="card" id="analyzeForm" novalidate>
+        <!-- URL Input Row -->
+        <div class="url-row">
+          <svg class="url-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <input
+            type="url"
+            id="urlInput"
+            class="url-input"
+            placeholder="https://www.amazon.in/dp/B0... or paste any Amazon product URL"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          >
+          <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear URL">✕</button>
+        </div>
+
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+
+        <!-- Inline Backend API Configuration Drawer -->
+        <div class="api-config-row" id="apiConfigRow">
+          <input
+            type="url"
+            id="apiInput"
+            class="api-config-input"
+            value="http://127.0.0.1:5000/api/analyze"
+            placeholder="http://127.0.0.1:5000/api/analyze"
+            spellcheck="false"
+          >
+          <button type="button" class="api-save-btn" id="apiSaveBtn">Save API</button>
+        </div>
+
+        <!-- Bottom Toolbar Inside Card (NO Example Chips) -->
+        <div class="tools">
+          <div class="api-cluster">
+            <div class="api-pill" title="Configured Flask backend endpoint">
+              <span class="api-dot" id="apiDot"></span>
+              <span class="api-url-text" id="apiUrlLabel">API: http://127.0.0.1:5000/api/analyze</span>
+            </div>
+            <button type="button" class="config-btn" id="configBtn">Configure</button>
+          </div>
+
+          <div class="right">
+            <div class="domain-pill">
+              <span class="live-dot"></span>
+              <span id="detectedDomain">20+ Amazon Domains</span>
+            </div>
+
+            <button type="submit" class="send" id="analyzeBtn">
+              <span>Analyze URL</span>
+              <svg width="13" height="13" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+                <path d="M7 .8c.35 0 .68.15.92.4l5.2 5.45a1.15 1.15 0 0 1-1.66 1.6L8.2 4.83V14a1.2 1.2 0 1 1-2.4 0V4.83L2.54 8.25a1.15 1.15 0 0 1-1.66-1.6L6.08 1.2c.24-.25.57-.4.92-.4z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- 3. Multi-Stage Scanning Progress Panel -->
+      <section class="scanner" id="scanner" aria-live="polite">
+        <div class="scan-header">
+          <div class="scan-title">
+            <div class="spinner"></div>
+            <span id="scanStatus">Resolving Amazon product ASIN & marketplace...</span>
+          </div>
+          <span id="scanPct" style="font-size:13px; color:#FBBC94; font-weight:600;">0%</span>
+        </div>
+        <div class="scan-bar-track">
+          <div class="scan-bar-fill" id="scanFill"></div>
+        </div>
+        <div class="scan-steps">
+          <div class="scan-step" id="st1">1. Extracting ASIN & Marketplace</div>
+          <div class="scan-step" id="st2">2. Fetching Product & Reviews</div>
+          <div class="scan-step" id="st3">3. Checking review signals</div>
+          <div class="scan-step" id="st4">4. Preparing score and grade</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 5. Complete In-Page Product Analysis Dashboard -->
+    <section class="report" id="report" aria-label="Product Analysis Report">
+      <!-- Data Source Banner (Live Flask Backend vs Heuristic Preview) -->
+      <div class="source-notice" id="sourceNotice"></div>
+
+      <!-- Product Header Card -->
+      <div class="glass-panel prod-header">
+        <div>
+          <div class="prod-meta-row">
+            <span class="pill asin" id="rAsin">ASIN: —</span>
+            <span class="pill" id="rDomain">amazon.com</span>
+            <span class="pill" id="rSourceBadge">Source</span>
+            <span class="pill" id="rAnalyzedCount">0 reviews scanned</span>
+          </div>
+          <h2 class="prod-title" id="rTitle">Product Title</h2>
+          <div class="prod-sub">
+            <span>Brand: <strong id="rBrand">—</strong></span>
+            <span>Price: <strong id="rPrice">—</strong></span>
+            <span>Verified Purchases: <strong id="rVerifiedRate">—</strong></span>
+            <span id="rScanTime">Scanned: Just now</span>
+          </div>
+        </div>
+
+        <div class="prod-actions">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost" id="rAmazonLink">
+            Open on Amazon ↗
+          </a>
+          <a id="sourceLink" class="btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.ratebud.ai/">Check on RateBud ↗</a><button type="button" class="btn-ghost" id="exportJsonBtn">
+            Export JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Column KPI Grid -->
+      <div class="kpi-grid">
+        <!-- Trust Score Ring Gauge -->
+        <div class="glass-panel">
+          <div class="kpi-label">RateBud Trust Score</div>
+          <div class="score-wrap">
+            <div class="ring-box">
+              <svg viewBox="0 0 104 104">
+                <circle class="ring-bg" cx="52" cy="52" r="44"></circle>
+                <circle class="ring-fg" id="rRing" cx="52" cy="52" r="44"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-num" id="rScore">0</span>
+                <span class="ring-den">/ 100</span>
+              </div>
+            </div>
+            <div>
+              <div class="grade-badge" id="rGradeBadge">Grade A</div>
+              <div class="verdict-title" id="rVerdictTitle">Highly Trustworthy</div>
+              <p class="verdict-desc" id="rVerdictDesc">Reviews show natural language, verified history, and consistent sentiment.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating Adjustment Card -->
+        <div class="glass-panel">
+          <div class="kpi-label">Rating Adjustment</div>
+          <div class="rating-compare">
+            <div class="rating-row">
+              <span class="r-name">Amazon Listed Rating</span>
+              <span class="r-val"><span class="r-star">★</span> <span id="rRawRating">0.0</span></span>
+            </div>
+            <div class="rating-row adjusted">
+              <span class="r-name" style="color:#FBBC94;">Adjusted Real Rating</span>
+              <span class="r-val"><span class="r-star">★</span> <span id="rAdjRating">0.0</span></span>
+            </div>
+            <p class="delta-note" id="rDeltaNote"></p>
+          </div>
+        </div>
+
+        <!-- Review Authenticity Breakdown -->
+        <div class="glass-panel">
+          <div class="kpi-label">Review Authenticity Breakdown</div>
+          <div class="breakdown-list" id="rBreakdown"></div>
+        </div>
+      </div>
+
+      <!-- 2-Column Mid Grid -->
+      <div class="two-col" id="signalsSection">
+        <div class="glass-panel">
+          <div class="section-title">
+            <span>Fake & AI Detection Signals</span>
+            <span class="section-sub">Review evidence</span>
+          </div>
+          <div class="signals-grid" id="rSignals"></div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="section-title">
+            <span>Rating Distribution</span>
+            <span class="section-sub">Amazon Listed vs. Adjusted</span>
+          </div>
+          <div class="dist-list" id="rDist"></div>
+          <div class="legend">
+            <span><i class="swatch" style="background:rgba(255,255,255,.35)"></i> Amazon Listed</span>
+            <span><i class="swatch" style="background:var(--accent)"></i> Adjusted Authentic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column Buyer Takeaways -->
+      <div class="pc-grid">
+        <div class="glass-panel">
+          <div class="section-title">
+            <span>Top Verified Pros</span>
+            <span class="section-sub">From authentic buyers</span>
+          </div>
+          <ul class="pc-list" id="rPros"></ul>
+        </div>
+
+        <div class="glass-panel">
+          <div class="section-title">
+            <span>Top Verified Cons</span>
+            <span class="section-sub">Common real complaints</span>
+          </div>
+          <ul class="pc-list" id="rCons"></ul>
+        </div>
+      </div>
+
+      <!-- Sample Review Audit Grid -->
+      <div class="glass-panel">
+        <div class="section-title">
+          <span>Sample Review Audit</span>
+          <span class="section-sub">Verified authentic vs. flagged/AI patterns</span>
+        </div>
+        <div class="reviews-grid" id="rSamples"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // Configured backend API endpoint (persisted in localStorage)
+      let apiEndpoint = localStorage.getItem("ratebud_api_url") || "http://127.0.0.1:5000/api/analyze";
+
+      // DOM References
+      const form = document.getElementById("analyzeForm");
+      const urlInput = document.getElementById("urlInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const errorMsg = document.getElementById("errorMsg");
+      const detectedDomain = document.getElementById("detectedDomain");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+
+      const apiDot = document.getElementById("apiDot");
+      const apiUrlLabel = document.getElementById("apiUrlLabel");
+      const configBtn = document.getElementById("configBtn");
+      const apiConfigRow = document.getElementById("apiConfigRow");
+      const apiInput = document.getElementById("apiInput");
+      const apiSaveBtn = document.getElementById("apiSaveBtn");
+
+      const scanner = document.getElementById("scanner");
+      const scanStatus = document.getElementById("scanStatus");
+      const scanPct = document.getElementById("scanPct");
+      const scanFill = document.getElementById("scanFill");
+
+      const report = document.getElementById("report");
+      const sourceNotice = document.getElementById("sourceNotice");
+      const exportJsonBtn = document.getElementById("exportJsonBtn");
+
+      let currentReport = null;
+      let requestId = 0;
+
+      // Sync initial API label
+      function updateApiDisplay() {
+        apiUrlLabel.textContent = `API: ${apiEndpoint}`;
+        apiInput.value = apiEndpoint;
+      }
+      updateApiDisplay();
+
+      // Remove entrance animation class after initial paint
+      setTimeout(() => document.documentElement.classList.remove("anim"), 1600);
+
+      function parseAmazonUrl(raw) {
+  try {
+    const str = raw.trim();
+    const u = new URL(str.includes('://') ? str : 'https://' + str);
+    if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password || u.port) return null;
+    const host = u.hostname.toLowerCase().replace(/^www\./,'');
+    const short = ['amzn.to','amzn.in','amzn.eu','amzn.asia','a.co'].includes(host);
+    const markets = 'com in ca com.mx com.br co.uk de fr it es nl se pl com.be ie co.za com.tr ae sa eg co.jp sg com.au cn'.split(' ');
+    if (!short && !markets.some(m => host === 'amazon.' + m)) return null;
+    const asin = u.pathname.match(/\/(?:dp|gp\/product|product|gp\/aw\/d|aw\/d)\/([a-z0-9]{10})(?:\/|$)/i)?.[1].toUpperCase() || null;
+    if (!asin && !(short && /^\/[a-z0-9/_-]{1,150}$/i.test(u.pathname))) return null;
+    const slug = u.pathname.match(/^\/([^/]+)\/dp\//)?.[1];
+    const title = slug ? decodeURIComponent(slug).replace(/[-_+]+/g,' ') : asin ? 'Amazon product ' + asin : 'Amazon short link';
+    return {url:u.href, host, asin, title};
+  } catch { return null; }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0)); }
+
+      function gradeColor(grade) {
+        return {
+          A: "var(--grade-a)",
+          B: "var(--grade-b)",
+          C: "var(--grade-c)",
+          D: "var(--grade-d)",
+          F: "var(--grade-f)"
+        }[grade] || "var(--grade-b)";
+      }
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.add("visible");
+      }
+
+      function clearError() {
+        errorMsg.textContent = "";
+        errorMsg.classList.remove("visible");
+      }
+
+      // Render complete in-page product analysis dashboard
+      function renderReport(data) {
+        currentReport = { ...data, dataSource: "live_backend" };
+        document.body.classList.add("has-report");
+        scanner.classList.remove("visible");
+        report.classList.add("visible");
+
+        // Update backend status indicator & source banner
+        apiDot.classList.add("online");
+        apiDot.classList.remove("offline");
+        const sourceBadge = document.getElementById("rSourceBadge");
+        sourceBadge.textContent = data.fetchedAt ? "Live Amazon listing" : "Published report";
+        sourceBadge.className = "pill source-live";
+        sourceNotice.className = "source-notice live";
+        sourceNotice.textContent = data.fetchedAt
+          ? "Listing fetched from " + data.domain + " at " + new Date(data.fetchedAt).toLocaleString() +
+            (data.grade ? " · Grade from RateBud." : " · No published RateBud grade available.")
+          : "Published report from " + (data.source || "the configured backend") +
+            (data.published ? " · Updated " + String(data.published).slice(0,10) : "");
+
+        const color = gradeColor(data.grade);
+
+        document.getElementById("rAsin").textContent = `ASIN: ${data.asin || "unresolved"}`;
+        document.getElementById("rDomain").textContent = data.domain;
+        document.getElementById("rAnalyzedCount").textContent = [data.totalReviews != null && Number(data.totalReviews).toLocaleString() + " ratings", data.sampledReviews != null && data.sampledReviews + " sampled"].filter(Boolean).join(" · ") || "Rating count unavailable";
+        document.getElementById("rTitle").textContent = data.title;
+        document.getElementById("rBrand").textContent = data.brand || "Unavailable";
+        document.getElementById("rPrice").textContent = data.price || "N/A";
+        document.getElementById("rVerifiedRate").textContent = data.verifiedPct == null ? "Unavailable" : data.verifiedPct + "%";
+        document.getElementById("rScanTime").textContent = `Scanned: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+        document.getElementById("rAmazonLink").href = data.url;
+        document.getElementById("sourceLink").href = data.grade && /^[A-Z0-9]{10}$/.test(data.asin || "") ? "https://www.ratebud.ai/product/" + data.asin : "https://www.ratebud.ai/";
+
+        // Animated SVG circular ring gauge
+        const ring = document.getElementById("rRing");
+        const circumference = 2 * Math.PI * 44; // 276.46
+        ring.style.stroke = color;
+        ring.style.strokeDashoffset = circumference;
+        requestAnimationFrame(() => {
+          ring.style.strokeDashoffset = circumference * (1 - data.trustScore / 100);
+        });
+
+        document.getElementById("rScore").textContent = data.trustScore ?? "—";
+        const badge = document.getElementById("rGradeBadge");
+        badge.textContent = data.grade ? "Grade " + data.grade : "Ungraded";
+        badge.style.color = color;
+        badge.style.background = `color-mix(in srgb, ${color} 15%, transparent)`;
+        badge.style.border = `1px solid color-mix(in srgb, ${color} 35%, transparent)`;
+
+        document.getElementById("rVerdictTitle").textContent = data.verdictTitle;
+        document.getElementById("rVerdictDesc").textContent = data.verdictDesc;
+
+        // Rating comparison
+        const rawR = Number(data.rawRating || 0);
+        const adjR = Number(data.adjRating || 0);
+        document.getElementById("rRawRating").textContent = data.rawRating == null ? "—" : rawR.toFixed(1);
+        document.getElementById("rAdjRating").textContent = data.adjRating == null ? "—" : adjR.toFixed(1);
+        const delta = (rawR - adjR).toFixed(1);
+        document.getElementById("rDeltaNote").textContent = data.adjRating == null || data.rawRating == null ? "Rating adjustment unavailable from this source." : Number(delta) > 0
+          ? `Adjusted down by −${delta}★ after filtering suspicious and AI-generated entries.`
+          : "No inflation detected—listed rating matches authentic buyer sentiment.";
+
+        // Breakdown horizontal bars
+        document.getElementById("rBreakdown").innerHTML = !data.breakdown ? "" : [
+          { label: "Authentic Human Reviews", val: data.breakdown.authentic, color: "var(--grade-a)" },
+          { label: "Suspicious / Unnatural", val: data.breakdown.suspicious, color: "var(--grade-c)" },
+          { label: "AI-Generated Detected", val: data.breakdown.ai, color: "var(--grade-f)" }
+        ].map(b => `
+          <div class="b-item">
+            <div class="b-top">
+              <span style="color:#D6D7DC">${b.label}</span>
+              <strong style="color:${b.color}">${percent(b.val)}%</strong>
+            </div>
+            <div class="b-bar">
+              <div class="b-fill" style="width:${percent(b.val)}%; background:${b.color}"></div>
+            </div>
+          </div>
+        `).join("");
+
+        // 6-Point Detection Signals
+        const labelMap = { info: "Source", pass: "Pass", warn: "Watch", flag: "Flagged" };
+        document.getElementById("rSignals").innerHTML = (data.signals || []).map(s => `
+          <div class="signal-card">
+            <div class="signal-head">
+              <span class="signal-name">${escapeHtml(s.name)}</span>
+              <span class="status-tag status-${["pass","warn","flag"].includes(s.status) ? s.status : "info"}">${escapeHtml(labelMap[s.status] || "Source")}</span>
+            </div>
+            <p class="signal-detail">${escapeHtml(s.detail)}</p>
+          </div>
+        `).join("");
+
+        // Rating Distribution Dual Bars
+        document.getElementById("rDist").innerHTML = (data.dist || []).map(d => `
+          <div class="dist-row">
+            <span style="color:#D6D7DC; font-weight:500;">${Number(d.star)} ★</span>
+            <div class="dist-bars">
+              <div class="dist-track"><div class="dist-fill-raw" style="width:${percent(d.raw)}%"></div></div>
+              <div class="dist-track"><div class="dist-fill-adj" style="width:${percent(d.adj)}%"></div></div>
+            </div>
+            <div class="dist-nums">${percent(d.raw)}% → <strong>${percent(d.adj)}%</strong></div>
+          </div>
+        `).join("");
+
+        // Verified Pros & Cons
+        document.getElementById("rPros").innerHTML = (data.pros || []).map(p =>
+          `<li><span class="pc-ico pro">+</span><span>${escapeHtml(p)}</span></li>`
+        ).join("");
+        document.getElementById("rCons").innerHTML = (data.cons || []).map(c =>
+          `<li><span class="pc-ico con">−</span><span>${escapeHtml(c)}</span></li>`
+        ).join("");
+
+        // Sample Review Audit
+        document.getElementById("rSamples").innerHTML = (data.samples || []).map(r => `
+          <article class="rev-card">
+            <div class="rev-top">
+              <span class="rev-author">${escapeHtml(r.author)}</span>
+              <span class="status-tag ${["status-pass","status-warn","status-flag"].includes(r.tagClass) ? r.tagClass : "status-info"}">${escapeHtml(r.tag)}</span>
+            </div>
+            <p class="rev-text">“${escapeHtml(r.text)}”</p>
+            <div class="rev-reason">${escapeHtml(r.reason)}</div>
+          </article>
+        `).join("");
+
+        for (const id of ["rSignals","rPros","rCons","rBreakdown","rSamples","rDist"]) {
+          const box = document.getElementById(id);
+          if (!box.children.length) box.textContent = "Unavailable from this source.";
+        }
+        report.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // Fetch the live listing and any available review report.
+      async function fetchFromBackend(parsed) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 18000);
+        try {
+          const res = await fetch(apiEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: parsed.url, asin: parsed.asin, domain: parsed.host }),
+            signal: controller.signal
+          });
+          if (!res.ok) return null;
+          const json = await res.json();
+          if (!json || typeof json.title !== "string" || !json.title.trim() ||
+              (parsed.asin && json.asin !== parsed.asin)) return null;
+          if (json.trustScore == null) {
+            if (json.source !== "Amazon" || !json.fetchedAt) return null;
+          } else if (!Number.isFinite(json.trustScore) || json.trustScore < 0 || json.trustScore > 100 || !/^[ABCDF]$/.test(json.grade)) return null;
+          for (const key of ["signals","pros","cons","samples","dist"]) {
+            if (json[key] != null && (!Array.isArray(json[key]) || json[key].some(item => item == null))) return null;
+          }
+          return {...json, url: parsed.url, domain: json.domain || parsed.host, asin: json.asin || parsed.asin};
+        } catch {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // 4-Step Scanning & Analysis Pipeline
+      async function runAnalysis(rawUrl) {
+        clearError();
+        const parsed = parseAmazonUrl(rawUrl);
+        if (!parsed) {
+          showError("Please enter a valid Amazon product URL (e.g., amazon.in, amazon.com, amazon.co.uk, or amzn.to).");
+          return;
+        }
+
+        const activeRequest = ++requestId;
+        detectedDomain.textContent = `${parsed.host} • ${parsed.asin || "Short link"}`;
+        analyzeBtn.disabled = true;
+        report.classList.remove("visible");
+        scanner.classList.add("visible");
+
+        const steps = [
+          { id: "st1", pct: 25, text: `Checking product link on ${parsed.host}…` },
+          { id: "st2", pct: 55, text: "Looking up the published product report…" },
+          { id: "st3", pct: 82, text: "Checking published review signals…" },
+          { id: "st4", pct: 100, text: "Preparing the score and grade…" }
+        ];
+
+        steps.forEach(s => {
+          const el = document.getElementById(s.id);
+          el.classList.remove("active", "done");
+        });
+
+        // Start backend request in parallel with progress animation
+        const backendPromise = fetchFromBackend(parsed);
+
+        for (let i = 0; i < steps.length; i++) {
+          const s = steps[i];
+          const el = document.getElementById(s.id);
+          el.classList.add("active");
+          scanStatus.textContent = s.text;
+          scanPct.textContent = s.pct + "%";
+          scanFill.style.width = s.pct + "%";
+          await new Promise(r => setTimeout(r, 280));
+          el.classList.remove("active");
+          el.classList.add("done");
+        }
+
+        const liveData = await backendPromise;
+        if (activeRequest !== requestId) return;
+        analyzeBtn.disabled = false;
+
+        if (liveData) {
+          renderReport(liveData);
+        } else {
+          currentReport = null;
+          document.body.classList.remove("has-report");
+          scanner.classList.remove("visible");
+          apiDot.classList.remove("online");
+          apiDot.classList.add("offline");
+          showError("Live lookup unavailable. Check the API endpoint or open the product on Amazon.");
+        }
+      }
+
+      // Live domain & ASIN pill updates as user types
+      urlInput.addEventListener("input", () => {
+        clearError();
+        clearBtn.classList.toggle("visible", urlInput.value.length > 0);
+        const parsed = parseAmazonUrl(urlInput.value);
+        detectedDomain.textContent = parsed ? `${parsed.host} • ${parsed.asin || "Short link"}` : "20+ Amazon Domains";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        urlInput.value = "";
+        clearBtn.classList.remove("visible");
+        detectedDomain.textContent = "20+ Amazon Domains";
+        clearError();
+        urlInput.focus();
+      });
+
+      // Toggle inline API configuration drawer
+      configBtn.addEventListener("click", () => {
+        apiConfigRow.classList.toggle("open");
+        if (apiConfigRow.classList.contains("open")) apiInput.focus();
+      });
+
+      apiSaveBtn.addEventListener("click", () => {
+        const val = apiInput.value.trim();
+        if (val) {
+          try { if (!["https:","http:"].includes(new URL(val).protocol)) throw Error(); }
+          catch { showError("Enter an HTTP or HTTPS API endpoint."); return; }
+          apiEndpoint = val;
+          localStorage.setItem("ratebud_api_url", apiEndpoint);
+          updateApiDisplay();
+        }
+        apiConfigRow.classList.remove("open");
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        runAnalysis(urlInput.value);
+      });
+
+      // Reset to clean landing state
+      function resetView() {
+        ++requestId;
+        analyzeBtn.disabled = false;
+        document.body.classList.remove("has-report");
+        report.classList.remove("visible");
+        scanner.classList.remove("visible");
+        urlInput.value = "";
+        clearBtn.classList.remove("visible");
+        detectedDomain.textContent = "20+ Amazon Domains";
+        clearError();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        urlInput.focus();
+      }
+
+      document.getElementById("resetBtn").addEventListener("click", resetView);
+      document.getElementById("homeBtn").addEventListener("click", resetView);
+      document.getElementById("navAnalyze").addEventListener("click", (e) => { e.preventDefault(); resetView(); });
+      document.getElementById("navBackend").addEventListener("click", (e) => {
+        e.preventDefault();
+        apiConfigRow.classList.add("open");
+        apiInput.focus();
+      });
+      document.getElementById("navSignals").addEventListener("click", (e) => {
+        if (!currentReport) {
+          e.preventDefault();
+          urlInput.focus();
+        }
+      });
+
+      const sharedUrl = new URLSearchParams(location.search).get("url");
+      if (sharedUrl && parseAmazonUrl(sharedUrl)) {
+        urlInput.value = sharedUrl;
+        runAnalysis(sharedUrl);
+      }
+
+      // Export full report as JSON
+      exportJsonBtn.addEventListener("click", () => {
+        if (!currentReport) return;
+        const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `ratebud-${currentReport.asin}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+    })();
+  </script>
+</body>
+</html>

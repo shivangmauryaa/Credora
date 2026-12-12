@@ -1,0 +1,16 @@
+# Python virtualenv
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local database (contains user/session data)
+credora.sqlite3
+
+# Environment / secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credora — Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%3Crect%20width%3D'200'%20height%3D'200'%20rx%3D'44'%20fill%3D'%230B0622'%2F%3E%3Cg%20transform%3D'translate(0%206)'%3E%3Cpath%20d%3D'M100%2014L32%2053V96C32%20126%2052%20148%20100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L130%20110.5L100%20128L70%20110.5V75.5L100%2058L130%2075.5L168%2053Z'%20fill%3D'%233B5BFF'%2F%3E%3Cpath%20d%3D'M100%2014L32%2053L51%2064.25L100%2036Z'%20fill%3D'%233A63F0'%2F%3E%3Cpath%20d%3D'M100%2014L168%2053L149%2064.25L100%2036Z'%20fill%3D'%236B74FA'%2F%3E%3Cpath%20d%3D'M32%2053V96C32%20126%2052%20148%20100%20174V151C64%20132%2051%20119%2051%20101V64.25Z'%20fill%3D'%232D5CF2'%2F%3E%3Cpath%20d%3D'M100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L144.5%20119C137%20130%20124%20138.4%20100%20151Z'%20fill%3D'%232954D9'%2F%3E%3Cpath%20d%3D'M100%2036L51%2064.25L70%2075.5L100%2058Z'%20fill%3D'%23B49BFF'%2F%3E%3Cpath%20d%3D'M51%2064.25V101C51%20119%2064%20132%20100%20151V128L70%20110.5V75.5Z'%20fill%3D'%23B68AFF'%2F%3E%3Cpath%20d%3D'M100%20151C124%20138.4%20137%20130%20144.5%20119L130%20110.5L100%20128Z'%20fill%3D'%23BDA4FF'%2F%3E%3Cpath%20d%3D'M100%2036L130%2075.5L100%2058Z'%20fill%3D'%239994FF'%2F%3E%3Cpath%20d%3D'M100%2036L149%2064.25L130%2075.5Z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <meta name="description" content="Sign in or create your Credora AI-Powered Fake Review Detection & Seller Trust Auditing workspace." />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    /* =========================================================================
+       1. FONTS
+       ========================================================================= */
+    @font-face {
+      font-family: "Inter Tight";
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      src: url("https://fonts.gstatic.com/s/intertight/v9/NGSwv5HMAFg6IuGlBNMjxLsH8ag.woff2") format("woff2");
+    }
+
+    @font-face {
+      font-family: "Instrument Serif";
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+      src: url("https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjjH7M.woff2") format("woff2");
+    }
+
+    @font-face {
+      font-family: "Fira Code";
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      src: url("https://fonts.gstatic.com/s/firacode/v27/uU9eCBsR6Z2vfE9aq3bL0fxyUs4tcw4W_D1sJVD7Ng.woff2") format("woff2");
+    }
+
+    /* =========================================================================
+       2. TOKENS & BASE
+       ========================================================================= */
+    :root {
+      --sans: "Inter Tight", system-ui, sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+      --mono: "Fira Code", ui-monospace, monospace;
+      --ink: #f4f2ff;
+      --ink-2: rgba(236, 232, 255, .72);
+      --ink-3: rgba(220, 214, 255, .5);
+      --peri: #6f78ff;
+      --peri-2: #8d94ff;
+      --navy: #0d0830;
+      --line: rgba(196, 178, 255, .15);
+      --ok: #10B981;
+      --warn: #F59E0B;
+      --danger: #EF4444;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100svh;
+      background: var(--navy);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       3. FIXED BACKGROUND SCENE STACK
+       ========================================================================= */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scene-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #dayPlate {
+      background: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_151305_25ef1f45-0886-491c-a7a8-81e296402d5a.png&w=2400&q=85") center / cover no-repeat;
+    }
+
+    #pondVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    #pondVideo.fallback-on {
+      opacity: 1;
+    }
+
+    #pondfx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    #pondfx.ready {
+      opacity: 1;
+    }
+
+    #nightPlate {
+      background: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_151304_3b7ab857-b4c2-4f5a-8d7f-e1ec429185a5.png&w=2400&q=85") center / cover no-repeat;
+      opacity: 0.15;
+      transition: opacity 0.8s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 32% 48%, rgba(13, 8, 40, .18) 0%, rgba(13, 8, 40, .54) 100%);
+      background-color: rgba(13, 8, 40, .24);
+    }
+
+    #koi {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =========================================================================
+       4. TOP-LEFT BRAND BAR
+       ========================================================================= */
+    .brand-bar {
+      position: fixed;
+      top: 24px;
+      left: 36px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .orb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 32% 30%, #fff 0 8%, #cdb8ff 22%, #8a6cff 52%, #4b3bd6 78%);
+      box-shadow: 0 0 16px rgba(160, 140, 255, .55),
+                  inset -4px -5px 9px rgba(40, 20, 140, .5);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-weight: 600;
+      font-size: 20px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .04em;
+      color: var(--ink-3);
+    }
+
+    .brand-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 99px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, .12);
+      border: 1px solid rgba(16, 185, 129, .26);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    /* =========================================================================
+       5. SPLIT AUTH SHELL (LEFT EDITORIAL INFO + RIGHT GLASS CARD)
+       ========================================================================= */
+    .auth-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100svh;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+      padding: 88px 48px 40px;
+    }
+
+    /* Left Editorial Credora Info Column */
+    .editorial-col {
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      text-shadow: 0 4px 28px rgba(8, 3, 28, .65);
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(16, 10, 48, .48);
+      border: 1px solid rgba(205, 190, 255, .18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .07em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+
+    .editorial-h1 {
+      font-weight: 300;
+      font-size: clamp(42px, 4.2vw, 58px);
+      line-height: 1.04;
+      letter-spacing: -0.028em;
+      color: var(--ink);
+    }
+
+    .editorial-h1 .ser {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--peri-2);
+    }
+
+    .editorial-copy {
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      max-width: 490px;
+    }
+
+    /* 3-Pill Intelligence Scores Strip */
+    .score-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(18, 12, 54, .46);
+      border: 1px solid rgba(205, 190, 255, .16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .score-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .score-pill .meta {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      margin-left: 2px;
+    }
+
+    /* Hairline 3-Column Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 10px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metric-val {
+      font-weight: 400;
+      font-size: 24px;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .metric-lbl {
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      line-height: 1.35;
+    }
+
+    /* =========================================================================
+       6. RIGHT-SIDE GLASS AUTH CARD
+       ========================================================================= */
+    .auth-card {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      margin-left: auto;
+      padding: 32px 30px 28px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(28, 19, 74, .76), rgba(16, 10, 48, .66));
+      border: 1px solid rgba(205, 190, 255, .18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08),
+                  0 36px 90px rgba(6, 2, 30, .58);
+      backdrop-filter: blur(22px) saturate(1.35);
+      -webkit-backdrop-filter: blur(22px) saturate(1.35);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* 1px top shimmer line */
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200, 180, 255, .72), transparent);
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-weight: 300;
+      font-size: 34px;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .card-title .ser {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--peri-2);
+    }
+
+    .card-sub {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.45;
+      text-align: center;
+      color: var(--ink-2);
+    }
+
+    /* Segmented Mode Switcher */
+    .mode-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 22px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(14, 9, 44, .58);
+      border: 1px solid var(--line);
+    }
+
+    .mode-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      border-radius: 8px;
+      background: linear-gradient(160deg, rgba(111, 120, 255, .86), rgba(95, 102, 235, .76));
+      box-shadow: 0 4px 16px rgba(90, 96, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .25);
+      transition: transform .3s cubic-bezier(.2, .75, .2, 1);
+      pointer-events: none;
+    }
+
+    .mode-switch[data-mode="signup"] .mode-indicator {
+      transform: translateX(100%);
+    }
+
+    .mode-btn {
+      position: relative;
+      z-index: 1;
+      height: 36px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      border-radius: 8px;
+      transition: color .25s ease;
+    }
+
+    .mode-btn.active {
+      color: #fff;
+    }
+
+    /* Social Auth 2x2 Grid */
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(170, 150, 255, .09);
+      border: 1px solid rgba(205, 190, 255, .16);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(170, 150, 255, .15);
+      border-color: rgba(205, 190, 255, .34);
+      box-shadow: 0 6px 20px rgba(15, 8, 52, .35);
+    }
+
+    .social-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(141, 148, 255, .55);
+    }
+
+    .social-btn:disabled {
+      opacity: .72;
+      cursor: wait;
+      transform: none;
+    }
+
+    .social-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(244, 242, 255, .25);
+      border-top-color: #fff;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0 18px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* Form Controls */
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: rgba(14, 9, 44, .56);
+      border: 1px solid rgba(205, 190, 255, .16);
+      font-size: 14.5px;
+      color: var(--ink);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .input-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    .input-wrap select option {
+      background: #140d3a;
+      color: #f4f2ff;
+    }
+
+    .select-caret {
+      position: absolute;
+      right: 13px;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      color: var(--ink-3);
+    }
+
+    .input-wrap input.has-eye {
+      padding-right: 42px;
+    }
+
+    .input-wrap input::placeholder {
+      color: rgba(220, 214, 255, .36);
+    }
+
+    .input-wrap input:focus,
+    .input-wrap select:focus {
+      outline: none;
+      border-color: var(--peri-2);
+      background: rgba(18, 12, 54, .74);
+      box-shadow: 0 0 0 3px rgba(141, 148, 255, .55);
+    }
+
+    .input-wrap input.invalid {
+      border-color: var(--danger);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      transition: color .2s ease;
+    }
+
+    .eye-btn:hover {
+      color: var(--ink);
+    }
+
+    .eye-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(141, 148, 255, .55);
+    }
+
+    .eye-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .field-err {
+      font-size: 12px;
+      color: #ff8aa8;
+      min-height: 16px;
+      display: none;
+    }
+
+    .field-err.show {
+      display: block;
+    }
+
+    /* 4-Bar Password Strength Meter */
+    .strength-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      flex: 1;
+    }
+
+    .strength-bars span {
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(205, 190, 255, .14);
+      transition: background .25s ease;
+    }
+
+    .strength-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      min-width: 46px;
+      text-align: right;
+    }
+
+    /* Utility Row & Custom Checkbox */
+    .util-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1px solid rgba(205, 190, 255, .32);
+      background: rgba(14, 9, 44, .6);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .check-label input:checked {
+      background: var(--peri);
+      border-color: var(--peri-2);
+    }
+
+    .check-label input:checked::after {
+      content: "";
+      width: 8px;
+      height: 5px;
+      border-left: 1.8px solid #fff;
+      border-bottom: 1.8px solid #fff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .check-label input:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(141, 148, 255, .55);
+    }
+
+    .link-btn {
+      font-size: 13px;
+      color: var(--peri-2);
+      transition: color .2s ease;
+    }
+
+    .link-btn:hover {
+      color: #fff;
+    }
+
+    /* Primary Submit Button */
+    .submit-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 4px;
+      border-radius: 11px;
+      background: var(--peri);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 26px rgba(90, 96, 255, .38);
+      transition: transform .25s ease, background .25s ease, box-shadow .3s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      background: var(--peri-2);
+      box-shadow: 0 10px 34px rgba(110, 116, 255, .52);
+    }
+
+    .submit-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(141, 148, 255, .55);
+    }
+
+    .card-foot {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .card-foot button {
+      color: var(--peri-2);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .card-foot button:hover {
+      color: #fff;
+    }
+
+    /* Signed-In View */
+    .signed-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(14, 9, 44, .54);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .signed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .signed-key {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--ink-3);
+    }
+
+    .signed-val {
+      color: var(--ink);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .provider-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #7cf0bd;
+      background: rgba(16, 185, 129, .14);
+      border: 1px solid rgba(16, 185, 129, .26);
+    }
+
+    .provider-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    .ghost-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 16px;
+      border-radius: 11px;
+      border: 1px solid rgba(230, 226, 255, .36);
+      background: rgba(255, 255, 255, .04);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .ghost-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 30;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: rgba(22, 14, 62, .9);
+      border: 1px solid rgba(205, 190, 255, .24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-size: 13.5px;
+      color: var(--ink);
+      box-shadow: 0 16px 40px rgba(5, 2, 24, .55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* =========================================================================
+       7. RESPONSIVE MOBILE (<= 920px)
+       ========================================================================= */
+    @media (max-width: 920px) {
+      .brand-bar {
+        top: 18px;
+        left: 18px;
+      }
+
+      .brand-tag,
+      .brand-live {
+        display: none;
+      }
+
+      .auth-shell {
+        flex-direction: column-reverse;
+        justify-content: center;
+        align-items: center;
+        padding: 78px 16px 36px;
+        gap: 32px;
+      }
+
+      .auth-card {
+        margin-left: 0;
+        padding: 26px 20px 24px;
+        border-radius: 16px;
+      }
+
+      .editorial-col {
+        max-width: 450px;
+        width: 100%;
+        gap: 16px;
+      }
+
+      .editorial-h1 {
+        font-size: 38px;
+      }
+
+      .metrics-strip {
+        gap: 12px;
+      }
+
+      .metric-val {
+        font-size: 20px;
+      }
+
+      .card-title {
+        font-size: 29px;
+      }
+
+      .social-grid {
+        gap: 8px;
+      }
+
+      .social-btn {
+        height: 40px;
+        font-size: 13px;
+      }
+    }
+
+    /* =========================================================================
+       8. REDUCED MOTION
+       ========================================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  .auth-error{color:#ffc4d4;font-size:14px}.auth-error:empty{display:none}.auth-form{margin-top:18px}</style>
+</head>
+<body>
+  <!-- Fixed Pond + 3D Koi Scene Stack -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene-layer" id="dayPlate">
+      <video
+        id="pondVideo"
+        muted
+        loop
+        playsinline
+        preload="auto"
+        crossorigin="anonymous"
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261104_160514_d8369d6e-d8ba-4532-9751-b32e0c8aaf75.mp4"
+      ></video>
+      <canvas id="pondfx"></canvas>
+    </div>
+    <div class="scene-layer" id="nightPlate"></div>
+    <div class="scene-vignette"></div>
+    <canvas id="koi"></canvas>
+  </div>
+
+  <!-- Top-Left Brand Bar -->
+  <header class="brand-bar">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiBmaWxsPSJub25lIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNyZWRvcmEiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1vdGwiIHgxPSIzMiIgeTE9IjUzIiB4Mj0iMTAwIiB5Mj0iMTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJGNkRGNiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNEI1Q0VCIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3Itb3RyIiB4MT0iMTAwIiB5MT0iMTQiIHgyPSIxNjgiIHkyPSI1MyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN0I3Q0ZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0QjY2RjUiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1vbCIgeDE9IjMyIiB5MT0iNTMiIHgyPSIxMDAiIHkyPSIxNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM1NEFEOCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiMyQTU4RUMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM1NzNGQSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyLW9iciIgeDE9IjEwMCIgeTE9IjE3NCIgeDI9IjE1OSIgeTI9IjEyNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMjIzRkE4IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzJCNTZERiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNDE3QkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3ItaXRsIiB4MT0iNTEiIHkxPSI2NCIgeDI9IjEwMCIgeTI9IjM2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNFNUQ0RkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjQTg5MUZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3OTc0RjciIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1pbCIgeDE9IjUxIiB5MT0iNjQiIHgyPSIxMDAiIHkyPSIxNTEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzc5NTdGQSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiNBRTdERkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0U3Q0VGRiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyLWliciIgeDE9IjEwMCIgeTE9IjE1MSIgeDI9IjE0NC41IiB5Mj0iMTE5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4NzZDRjUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjQkNBNEZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFNEQ0RkYiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1wcmlzbS1hIiB4MT0iMTAwIiB5MT0iMzYiIHgyPSIxMzAiIHkyPSI3NS41IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNBOUExRkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzdDODBGOCIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyLXByaXNtLWhpIiB4MT0iMTAwIiB5MT0iMzYiIHgyPSIxNDQiIHkyPSI2OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRDdEMEZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUyJSIgc3RvcC1jb2xvcj0iI0Y3RjRGRiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgNikiPgogICAgCiAgICA8cGF0aCBkPSJNMTAwIDE0TDMyIDUzVjk2QzMyIDEyNiA1MiAxNDggMTAwIDE3NEMxMjkuOCAxNTcuOSAxNDguOCAxNDMuMyAxNTkgMTI3LjRMMTMwIDExMC41TDEwMCAxMjhMNzAgMTEwLjVWNzUuNUwxMDAgNThMMTMwIDc1LjVMMTY4IDUzWiIgZmlsbD0iIzNCNUJGRiIgLz4KCiAgICAKICAgIDxwYXRoIGQ9Ik0xMDAgMTRMMzIgNTNMNTEgNjQuMjVMMTAwIDM2WiIgZmlsbD0idXJsKCNjci1vdGwpIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNEwxNjggNTNMMTQ5IDY0LjI1TDEwMCAzNloiIGZpbGw9InVybCgjY3Itb3RyKSIgLz4KICAgIDxwYXRoIGQ9Ik0zMiA1M1Y5NkMzMiAxMjYgNTIgMTQ4IDEwMCAxNzRWMTUxQzY0IDEzMiA1MSAxMTkgNTEgMTAxVjY0LjI1WiIgZmlsbD0idXJsKCNjci1vbCkiIC8+CiAgICA8cGF0aCBkPSJNMTAwIDE3NEMxMjkuOCAxNTcuOSAxNDguOCAxNDMuMyAxNTkgMTI3LjRMMTQ0LjUgMTE5QzEzNyAxMzAgMTI0IDEzOC40IDEwMCAxNTFaIiBmaWxsPSJ1cmwoI2NyLW9icikiIC8+CgogICAgCiAgICA8cGF0aCBkPSJNMTAwIDM2TDUxIDY0LjI1TDcwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjci1pdGwpIiAvPgogICAgPHBhdGggZD0iTTUxIDY0LjI1VjEwMUM1MSAxMTkgNjQgMTMyIDEwMCAxNTFWMTI4TDcwIDExMC41Vjc1LjVaIiBmaWxsPSJ1cmwoI2NyLWlsKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMTUxQzEyNCAxMzguNCAxMzcgMTMwIDE0NC41IDExOUwxMzAgMTEwLjVMMTAwIDEyOFoiIGZpbGw9InVybCgjY3ItaWJyKSIgLz4KCiAgICAKICAgIDxwYXRoIGQ9Ik0xMDAgMzZMMTMwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjci1wcmlzbS1hKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMzZMMTQ5IDY0LjI1TDEzMCA3NS41WiIgZmlsbD0idXJsKCNjci1wcmlzbS1oaSkiIC8+CiAgPC9nPgo8L3N2Zz4=" width="44" height="44" alt="" />
+    <div class="brand-text">
+      <span class="brand-name">Credora</span>
+      <span class="brand-tag">AI Trust Auditing CRM</span>
+      <span class="brand-live"><span class="live-dot"></span>NLP + DistilBERT</span>
+    </div>
+  </header>
+
+  <!-- Split Main Container: Left Editorial Info + Right Auth Card -->
+  <main class="auth-shell">
+    <!-- Left Editorial Credora Info Column -->
+    <section class="editorial-col" aria-label="Credora platform overview">
+      <div class="eyebrow-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>AI-Powered Fake Review Detection &amp; Seller Trust Auditing</span>
+      </div>
+
+      <h2 class="editorial-h1">Making credibility <span class="ser">measurable.</span></h2>
+
+      <p class="editorial-copy">
+        Detect computer-generated reviews, uncover rating manipulation, and audit seller trustworthiness from one centralized AI workspace.
+      </p>
+
+      <div class="score-pills" aria-label="Credora Intelligence Scores">
+        <div class="score-pill">
+          <span class="dot" style="background: var(--ok); box-shadow: 0 0 8px var(--ok);"></span>
+          <span>Review Authenticity</span>
+          <span class="meta">90–100 Low Risk</span>
+        </div>
+        <div class="score-pill">
+          <span class="dot" style="background: var(--peri-2); box-shadow: 0 0 8px var(--peri-2);"></span>
+          <span>Product Trust Score</span>
+          <span class="meta">Adjusted Ratings</span>
+        </div>
+        <div class="score-pill">
+          <span class="dot" style="background: var(--warn); box-shadow: 0 0 8px var(--warn);"></span>
+          <span>Seller Credibility</span>
+          <span class="meta">Behaviour &amp; Risk</span>
+        </div>
+      </div>
+
+      <div class="metrics-strip">
+        <div>
+          <div class="metric-val">40,432</div>
+          <div class="metric-lbl">Labeled reviews trained</div>
+        </div>
+        <div>
+          <div class="metric-val">6 Core</div>
+          <div class="metric-lbl">AI auditing modules</div>
+        </div>
+        <div>
+          <div class="metric-val">Credora AI</div>
+          <div class="metric-lbl">Autonomous audit agent</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right-Side Glass Auth Card -->
+    <section class="auth-card" aria-live="polite">
+      <h1 class="card-title" id="cardTitle">Welcome <span class="ser">back.</span></h1>
+      <p class="card-sub" id="cardSub">Sign in to your Credora auditing workspace.</p>
+
+      <!-- Segmented Switcher -->
+      <div class="mode-switch" id="modeSwitch" data-mode="login" role="tablist" aria-label="Authentication mode">
+        <div class="mode-indicator" aria-hidden="true"></div>
+        <button type="button" class="mode-btn active" id="tabLogin" role="tab" aria-selected="true">Log In</button>
+        <button type="button" class="mode-btn" id="tabSignup" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+
+      <!-- LOG IN FORM -->
+      <form id="loginForm" class="auth-form" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email Address</label>
+          <div class="input-wrap">
+            <input id="loginEmail" type="email" autocomplete="email" placeholder="analyst@credora.ai" required />
+          </div>
+          <span class="field-err" id="loginEmailErr"></span>
+        </div>
+
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="input-wrap">
+            <input id="loginPass" class="has-eye" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            <button type="button" class="eye-btn" data-toggle-pass="loginPass" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="field-err" id="loginPassErr"></span>
+        </div>
+
+        <div class="util-row">
+          <label class="check-label">
+            <input type="checkbox" id="rememberMe" checked />
+            <span>Remember me</span>
+          </label>
+          
+        </div>
+
+        <p role="alert" class="auth-error"></p>
+        <button type="submit" class="submit-btn">Log In</button>
+
+        <p class="card-foot">
+          Don't have an account?<button type="button" id="toSignupLink">Sign up</button>
+        </p>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signupForm" class="auth-form hidden" novalidate>
+        <div class="field">
+          <label for="signupName">Full Name</label>
+          <div class="input-wrap">
+            <input id="signupName" type="text" autocomplete="name" placeholder="Alex Rivera" required />
+          </div>
+          <span class="field-err" id="signupNameErr"></span>
+        </div>
+
+        <div class="field">
+          <label for="signupEmail">Work Email</label>
+          <div class="input-wrap">
+            <input id="signupEmail" type="email" autocomplete="email" placeholder="analyst@credora.ai" required />
+          </div>
+          <span class="field-err" id="signupEmailErr"></span>
+        </div>
+
+        <div class="field">
+          <label for="signupPass">Password</label>
+          <div class="input-wrap">
+            <input id="signupPass" class="has-eye" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" required />
+            <button type="button" class="eye-btn" data-toggle-pass="signupPass" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="strength-wrap" aria-hidden="true">
+            <div class="strength-bars" id="strengthBars">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="strength-label" id="strengthLabel">Weak</span>
+          </div>
+          <span class="field-err" id="signupPassErr"></span>
+        </div>
+
+        <div class="field">
+          <label for="signupConfirm">Confirm Password</label>
+          <div class="input-wrap">
+            <input id="signupConfirm" class="has-eye" type="password" autocomplete="new-password" placeholder="Re-enter password" required />
+            <button type="button" class="eye-btn" data-toggle-pass="signupConfirm" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="field-err" id="signupConfirmErr"></span>
+        </div>
+
+        <div class="field">
+          <label class="check-label">
+            <input type="checkbox" id="agreeTerms" />
+            <span>I agree to the Terms &amp; Privacy Policy</span>
+          </label>
+          <span class="field-err" id="agreeTermsErr"></span>
+        </div>
+
+        <p role="alert" class="auth-error"></p>
+        <button type="submit" class="submit-btn">Create Account</button>
+
+        <p class="card-foot">
+          Already have an account?<button type="button" id="toLoginLink">Log in</button>
+        </p>
+      </form>
+
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       CLASSIC SCRIPT: CREDORA AUTH FLOW, VALIDATION, STORAGE & WEBGL LENS
+       ========================================================================= -->
+  <script>
+  (function () {
+    'use strict';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* 1. Shared Pointer State (for Pond Lens + 3D Koi Tilt) */
+    const pointer = window.__pointer = { u: 0.5, v: 0.5, tx: 0, ty: 0, inside: false };
+    window.addEventListener('pointermove', (e) => {
+      pointer.u = e.clientX / Math.max(window.innerWidth, 1);
+      pointer.v = 1 - e.clientY / Math.max(window.innerHeight, 1);
+      pointer.tx = pointer.u * 2 - 1;
+      pointer.ty = pointer.v * 2 - 1;
+      pointer.inside = true;
+    }, { passive: true });
+
+    document.documentElement.addEventListener('pointerleave', () => {
+      pointer.inside = false;
+      pointer.tx = 0;
+      pointer.ty = 0;
+    });
+
+    /* 2. Toast Helper */
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+    }
+
+    /* 3. Auth View State Machine */
+    const nightPlate = document.getElementById('nightPlate');
+    const cardTitle = document.getElementById('cardTitle');
+    const cardSub = document.getElementById('cardSub');
+    const modeSwitch = document.getElementById('modeSwitch');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabSignup = document.getElementById('tabSignup');
+
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+
+    function setView(view) {
+      loginForm.classList.toggle('hidden', view !== 'login');
+      signupForm.classList.toggle('hidden', view !== 'signup');
+
+      const showTabsAndSocial = view === 'login' || view === 'signup';
+      modeSwitch.classList.toggle('hidden', !showTabsAndSocial);
+
+      if (view === 'login') {
+        modeSwitch.dataset.mode = 'login';
+        tabLogin.classList.add('active');
+        tabLogin.setAttribute('aria-selected', 'true');
+        tabSignup.classList.remove('active');
+        tabSignup.setAttribute('aria-selected', 'false');
+        cardTitle.innerHTML = 'Welcome <span class="ser">back.</span>';
+        cardSub.textContent = 'Sign in to your Credora auditing workspace.';
+        nightPlate.style.opacity = '0.15';
+      } else if (view === 'signup') {
+        modeSwitch.dataset.mode = 'signup';
+        tabSignup.classList.add('active');
+        tabSignup.setAttribute('aria-selected', 'true');
+        tabLogin.classList.remove('active');
+        tabLogin.setAttribute('aria-selected', 'false');
+        cardTitle.innerHTML = 'Create your <span class="ser">account.</span>';
+        cardSub.textContent = 'Start auditing reviews and seller credibility in minutes.';
+        nightPlate.style.opacity = '0.42';
+
+      }
+
+      window.dispatchEvent(new CustomEvent('credora:authview', { detail: { view } }));
+    }
+
+    tabLogin.addEventListener('click', () => setView('login'));
+    tabSignup.addEventListener('click', () => setView('signup'));
+    document.getElementById('toSignupLink').addEventListener('click', () => setView('signup'));
+    document.getElementById('toLoginLink').addEventListener('click', () => setView('login'));
+
+    /* 4. Password Visibility Toggle */
+    document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePass);
+        if (!input) return;
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        btn.innerHTML = isPass
+          ? '<svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19.5C5.5 19.5 2 12 2 12a18.5 18.5 0 0 1 4.4-5.2M9.9 5.2A10.7 10.7 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a18.4 18.4 0 0 1-2.2 3.1M3 3l18 18"/></svg>'
+          : '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      });
+    });
+
+    /* 5. Password Strength Meter */
+    const signupPass = document.getElementById('signupPass');
+    const strengthBars = document.querySelectorAll('#strengthBars span');
+    const strengthLabel = document.getElementById('strengthLabel');
+
+    function evalStrength(val) {
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/\d/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      return score;
+    }
+
+    signupPass.addEventListener('input', () => {
+      const s = evalStrength(signupPass.value);
+      const colors = ['#EF4444', '#F59E0B', '#8d94ff', '#10B981'];
+      const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+      strengthBars.forEach((bar, i) => {
+        bar.style.background = i < s ? colors[Math.max(0, s - 1)] : 'rgba(205, 190, 255, .14)';
+      });
+      strengthLabel.textContent = signupPass.value ? labels[Math.max(0, s - 1)] : 'Weak';
+    });
+
+    /* 6. Inline Validation Helpers */
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function setErr(inputId, errId, msg) {
+      const inp = document.getElementById(inputId);
+      const err = document.getElementById(errId);
+      if (inp && inp.type !== 'checkbox') inp.classList.toggle('invalid', !!msg);
+      if (err) {
+        err.textContent = msg || '';
+        err.classList.toggle('show', !!msg);
+      }
+      return !msg;
+    }
+
+    async function authenticate(form, endpoint, data) {
+      const button = form.querySelector('button[type="submit"]');
+      if (button.disabled) return;
+      button.disabled = true;
+      const message = form.querySelector('[role="alert"]');
+      message.textContent = '';
+      try {
+        const response = await fetch('/api/auth/' + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (response.ok) {
+          location.replace('/dashboard');
+          return;
+        }
+        const error = await response.json();
+        message.textContent = error.detail || 'Please try again.';
+      } catch {
+        message.textContent = 'Could not reach Credora. Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    /* 8. Form Submissions */
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+
+      const okEmail = setErr('loginEmail', 'loginEmailErr', emailRe.test(email) ? '' : 'Enter a valid email address.');
+      const okPass = setErr('loginPass', 'loginPassErr', pass.length >= 6 ? '' : 'Password must be at least 6 characters.');
+
+      if (okEmail && okPass) {
+        authenticate(loginForm, 'login', {email, password: pass, remember: document.getElementById('rememberMe').checked});
+      }
+    });
+
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = signupPass.value;
+      const confirm = document.getElementById('signupConfirm').value;
+      const agreed = document.getElementById('agreeTerms').checked;
+
+      const okName = setErr('signupName', 'signupNameErr', name.length >= 2 ? '' : 'Enter your full name.');
+      const okEmail = setErr('signupEmail', 'signupEmailErr', emailRe.test(email) ? '' : 'Enter a valid email address.');
+      const okPass = setErr('signupPass', 'signupPassErr', pass.length >= 8 ? '' : 'Use at least 8 characters.');
+      const okConfirm = setErr('signupConfirm', 'signupConfirmErr', confirm === pass && confirm ? '' : 'Passwords do not match.');
+      const okTerms = setErr('agreeTerms', 'agreeTermsErr', agreed ? '' : 'Please accept the Terms & Privacy Policy.');
+
+      if (okName && okEmail && okPass && okConfirm && okTerms) {
+        authenticate(signupForm, 'signup', {name, email, password: pass, agree_terms: agreed});
+      }
+    });
+
+    /* 10. WebGL 1 Hover Ripple Lens (#pondfx) */
+    const pondVideo = document.getElementById('pondVideo');
+    const pondCanvas = document.getElementById('pondfx');
+
+    if (reducedMotion) {
+      pondVideo.removeAttribute('src');
+      pondVideo.load();
+    } else {
+      let videoReady = false;
+      pondVideo.addEventListener('playing', () => {
+        videoReady = true;
+        pondCanvas.classList.add('ready');
+      }, { once: true });
+      pondVideo.play().catch(() => {});
+
+      const gl = pondCanvas.getContext('webgl', { alpha: false, antialias: false });
+      const fallbackVideo = () => pondVideo.classList.add('fallback-on');
+
+      if (!gl) {
+        fallbackVideo();
+      } else {
+        const vsSrc = `
+          attribute vec2 pos;
+          varying vec2 vUv;
+          void main() {
+            vUv = pos * 0.5 + 0.5;
+            gl_Position = vec4(pos, 0.0, 1.0);
+          }
+        `;
+        const fsSrc = `
+          precision mediump float;
+          uniform sampler2D tex;
+          uniform vec2 scale;
+          uniform vec2 tilt;
+          uniform vec2 mouse;
+          uniform float time;
+          uniform float presence;
+          varying vec2 vUv;
+
+          vec4 samp(vec2 uv) {
+            return texture2D(tex, (uv - 0.5) * scale + 0.5 + tilt);
+          }
+
+          void main() {
+            float dist = distance(vUv, mouse);
+            float ripple = sin(dist * 20.0 - time * 5.0) * 0.006;
+            float strength = smoothstep(0.2, 0.0, dist) * presence;
+            vec2 offset = normalize(vUv - mouse + 1e-5) * ripple * strength;
+            float r = samp(vUv + offset + vec2(0.005, 0.0) * strength).r;
+            float g = samp(vUv + offset).g;
+            float b = samp(vUv + offset - vec2(0.005, 0.0) * strength).b;
+            gl_FragColor = vec4(r, g, b, 1.0);
+          }
+        `;
+
+        function compile(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+        }
+
+        const vs = compile(gl.VERTEX_SHADER, vsSrc);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        const prog = vs && fs ? gl.createProgram() : null;
+        if (prog) {
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+        }
+
+        if (!prog || !gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          fallbackVideo();
+        } else {
+          gl.useProgram(prog);
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+          const locPos = gl.getAttribLocation(prog, 'pos');
+          gl.enableVertexAttribArray(locPos);
+          gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          const uScale = gl.getUniformLocation(prog, 'scale');
+          const uTilt = gl.getUniformLocation(prog, 'tilt');
+          const uMouse = gl.getUniformLocation(prog, 'mouse');
+          const uTime = gl.getUniformLocation(prog, 'time');
+          const uPresence = gl.getUniformLocation(prog, 'presence');
+
+          function resizeLens() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            pondCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+            pondCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+            gl.viewport(0, 0, pondCanvas.width, pondCanvas.height);
+          }
+          resizeLens();
+          window.addEventListener('resize', resizeLens);
+
+          let presence = 0, etx = 0, ety = 0, lastU = 0.5, lastV = 0.5;
+          const startT = performance.now();
+          let prevT = startT;
+
+          function renderLens(now) {
+            requestAnimationFrame(renderLens);
+            const dt = Math.min((now - prevT) * 0.001, 0.05);
+            prevT = now;
+
+            if (!videoReady || pondVideo.paused || pondVideo.readyState < 2) return;
+
+            if (pointer.inside) {
+              lastU = pointer.u;
+              lastV = pointer.v;
+            }
+            presence += ((pointer.inside ? 1 : 0) - presence) * (1 - Math.exp(-6 * dt));
+
+            const kt = 1 - Math.exp(-dt / 0.1);
+            etx += (pointer.tx - etx) * kt;
+            ety += (pointer.ty - ety) * kt;
+
+            const A = pondCanvas.width / pondCanvas.height;
+            const V = (pondVideo.videoWidth || 1276) / (pondVideo.videoHeight || 720);
+            const z = 0.975;
+            const sx = (A > V ? 1 : A / V) * z;
+            const sy = (A > V ? V / A : 1) * z;
+
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pondVideo);
+
+            gl.uniform2f(uScale, sx, sy);
+            gl.uniform2f(uTilt, etx * 0.009 * sx, ety * 0.009 * sy);
+            gl.uniform2f(uMouse, lastU, lastV);
+            gl.uniform1f(uTime, (now - startT) * 0.001);
+            gl.uniform1f(uPresence, presence);
+
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
+          requestAnimationFrame(renderLens);
+        }
+      }
+    }
+  })();
+  </script>
+
+  <!-- =========================================================================
+       ES MODULE: THREE.JS 0.170.0 CRYSTAL-GLASS 3D KOI
+       ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canvas = document.getElementById('koi');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.95;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    scene.add(new THREE.HemisphereLight(0xc6b2ff, 0x2a1c80, 0.7));
+    const keyLight = new THREE.DirectionalLight(0xffc8f0, 1.6);
+    keyLight.position.set(3, 5, 6);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x8c7bff, 2.8);
+    rimLight.position.set(-5, -1, -4);
+    scene.add(rimLight);
+
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 10);
+
+    let fh = 2 * Math.tan((15 * Math.PI) / 180) * 10;
+    let fw = fh * (window.innerWidth / window.innerHeight);
+
+    const rig = new THREE.Group();
+    const body = new THREE.Group();
+    rig.rotation.order = 'XYZ';
+    rig.add(body);
+    scene.add(rig);
+
+    const swimUniforms = {
+      uTime:  { value: 0 },
+      uFreq:  { value: 5.2 },
+      uSpeed: { value: 6.5 },
+      uAmp:   { value: 0.075 }
+    };
+
+    /* Poses tuned for the right-aligned auth card so the koi swims in the open left/center water */
+    const POSES = {
+      login:  { x: -0.22, y:  0.12, s: 0.68, yaw: 0.28, pitch: -0.35, roll:  0.05 },
+      signup: { x: -0.34, y: -0.08, s: 0.64, yaw: 2.88, pitch:  0.22, roll: -0.06 },
+      forgot: { x: -0.18, y:  0.34, s: 0.58, yaw: 0.35, pitch: -0.16, roll:  0.04 },
+      signed: { x: -0.24, y:  0.06, s: 0.72, yaw: 0.15, pitch: -0.20, roll:  0.04 }
+    };
+
+    let targetPose = { ...POSES.login };
+    const cur = { ...POSES.login };
+    let swimBurst = 0;
+
+    window.addEventListener('credora:authview', (e) => {
+      const view = e.detail && e.detail.view;
+      if (POSES[view]) {
+        targetPose = { ...POSES[view] };
+        swimBurst = 1.35;
+        if (reducedMotion) {
+          Object.assign(cur, targetPose);
+          applyRig(0);
+          renderer.render(scene, camera);
+        }
+      }
+    });
+
+    function applyRig(t) {
+      const bob = reducedMotion ? 0 : Math.sin(0.9 * t) * 0.02;
+      const isSmall = window.innerWidth <= 920;
+      const scaleMult = isSmall ? 0.68 : 1.0;
+      const xPos = isSmall ? 0 : cur.x * fw * 0.5;
+      rig.position.set(xPos, (cur.y + bob) * fh * 0.5, 0);
+      rig.rotation.set(
+        cur.roll + (reducedMotion ? 0 : Math.sin(0.7 * t) * 0.04),
+        cur.yaw  + (reducedMotion ? 0 : Math.sin(0.5 * t) * 0.06),
+        cur.pitch
+      );
+      body.scale.setScalar(cur.s * scaleMult * fh);
+    }
+
+    function resizeThree() {
+      const w = window.innerWidth, h = window.innerHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      fh = 2 * Math.tan((15 * Math.PI) / 180) * 10;
+      fw = fh * camera.aspect;
+      applyRig(0);
+      if (reducedMotion) renderer.render(scene, camera);
+    }
+    window.addEventListener('resize', resizeThree);
+    resizeThree();
+
+    const loader = new GLTFLoader();
+    loader.load(
+      'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261104_151843_47d87652-1c40-465c-b0d6-cd94c22a9d3e.glb',
+      (gltf) => {
+        const root = gltf.scene;
+        root.updateMatrixWorld(true);
+
+        const meshes = [];
+        root.traverse((obj) => {
+          if (obj.isMesh) meshes.push(obj);
+        });
+
+        const box = new THREE.Box3();
+        meshes.forEach((m) => {
+          m.geometry.applyMatrix4(m.matrixWorld);
+          m.geometry.computeBoundingBox();
+          box.union(m.geometry.boundingBox);
+        });
+
+        const size = new THREE.Vector3();
+        box.getSize(size);
+
+        const normMat = new THREE.Matrix4();
+        if (size.z >= size.x && size.z >= size.y) {
+          normMat.makeRotationY(Math.PI * 0.5);
+        } else if (size.y >= size.x && size.y >= size.z) {
+          normMat.makeRotationZ(-Math.PI * 0.5);
+        }
+        normMat.premultiply(new THREE.Matrix4().makeRotationY(Math.PI));
+
+        const postBox = new THREE.Box3();
+        meshes.forEach((m) => {
+          m.geometry.applyMatrix4(normMat);
+          m.geometry.computeBoundingBox();
+          postBox.union(m.geometry.boundingBox);
+        });
+
+        const center = new THREE.Vector3();
+        const postSize = new THREE.Vector3();
+        postBox.getCenter(center);
+        postBox.getSize(postSize);
+        const invScale = 1 / (Math.max(postSize.x, postSize.y, postSize.z) || 1);
+
+        meshes.forEach((m) => {
+          m.geometry.translate(-center.x, -center.y, -center.z);
+          m.geometry.scale(invScale, invScale, invScale);
+          m.geometry.computeVertexNormals();
+
+          const oldMat = Array.isArray(m.material) ? m.material[0] : m.material;
+          const baseMap = oldMat && oldMat.map ? oldMat.map : null;
+
+          const mat = new THREE.MeshPhysicalMaterial({
+            color: baseMap ? 0xc9b4ff : 0xb8a4ff,
+            map: baseMap,
+            emissiveMap: baseMap,
+            roughness: 0.18,
+            metalness: 0.15,
+            clearcoat: 1,
+            clearcoatRoughness: 0.1,
+            iridescence: 0.85,
+            iridescenceIOR: 1.4,
+            iridescenceThicknessRange: [260, 700],
+            emissive: 0x7a46ff,
+            emissiveIntensity: 0.55,
+            sheen: 0.25,
+            sheenColor: new THREE.Color(0xff9ce6),
+            transparent: true,
+            opacity: 0.95,
+            envMapIntensity: 0.75,
+            side: THREE.DoubleSide
+          });
+
+          mat.onBeforeCompile = (shader) => {
+            shader.uniforms.uTime = swimUniforms.uTime;
+            shader.uniforms.uFreq = swimUniforms.uFreq;
+            shader.uniforms.uSpeed = swimUniforms.uSpeed;
+            shader.uniforms.uAmp = swimUniforms.uAmp;
+            shader.vertexShader =
+              `uniform float uTime;\nuniform float uFreq;\nuniform float uSpeed;\nuniform float uAmp;\n` +
+              shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `vec3 transformed = vec3(position);
+                 float tail = clamp((0.32 - transformed.x) / 0.82, 0.0, 1.0);
+                 transformed.z += sin(transformed.x * uFreq - uTime * uSpeed) * uAmp * (0.15 + 1.6 * tail * tail);
+                 transformed.y += cos(transformed.x * uFreq * 0.5 - uTime * uSpeed * 0.5) * uAmp * 0.12 * tail;`
+              );
+          };
+
+          body.add(new THREE.Mesh(m.geometry, mat));
+        });
+
+        applyRig(0);
+        renderer.render(scene, camera);
+      }
+    );
+
+    if (!reducedMotion) {
+      let lastT = performance.now();
+      const startT = lastT;
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min((now - lastT) * 0.001, 0.05);
+        lastT = now;
+        const elapsed = (now - startT) * 0.001;
+
+        swimBurst *= Math.exp(-2.4 * dt);
+        swimUniforms.uTime.value += dt * (1 + swimBurst);
+        swimUniforms.uAmp.value = 0.07 + 0.03 * swimBurst;
+
+        const k = 1 - Math.exp(-2.8 * dt);
+        cur.x += (targetPose.x - cur.x) * k;
+        cur.y += (targetPose.y - cur.y) * k;
+        cur.s += (targetPose.s - cur.s) * k;
+        cur.yaw += (targetPose.yaw - cur.yaw) * k;
+        cur.pitch += (targetPose.pitch - cur.pitch) * k;
+        cur.roll += (targetPose.roll - cur.roll) * k;
+
+        applyRig(elapsed);
+
+        const ptr = window.__pointer || { tx: 0, ty: 0 };
+        const kt = 1 - Math.exp(-dt / 0.1);
+        camera.rotation.y += (-ptr.tx * 0.01745 - camera.rotation.y) * kt;
+        camera.rotation.x += (ptr.ty * 0.01745 - camera.rotation.x) * kt;
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>

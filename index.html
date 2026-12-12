@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credora — Making credibility measurable.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%3Crect%20width%3D'200'%20height%3D'200'%20rx%3D'44'%20fill%3D'%230B0622'%2F%3E%3Cg%20transform%3D'translate(0%206)'%3E%3Cpath%20d%3D'M100%2014L32%2053V96C32%20126%2052%20148%20100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L130%20110.5L100%20128L70%20110.5V75.5L100%2058L130%2075.5L168%2053Z'%20fill%3D'%233B5BFF'%2F%3E%3Cpath%20d%3D'M100%2014L32%2053L51%2064.25L100%2036Z'%20fill%3D'%233A63F0'%2F%3E%3Cpath%20d%3D'M100%2014L168%2053L149%2064.25L100%2036Z'%20fill%3D'%236B74FA'%2F%3E%3Cpath%20d%3D'M32%2053V96C32%20126%2052%20148%20100%20174V151C64%20132%2051%20119%2051%20101V64.25Z'%20fill%3D'%232D5CF2'%2F%3E%3Cpath%20d%3D'M100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L144.5%20119C137%20130%20124%20138.4%20100%20151Z'%20fill%3D'%232954D9'%2F%3E%3Cpath%20d%3D'M100%2036L51%2064.25L70%2075.5L100%2058Z'%20fill%3D'%23B49BFF'%2F%3E%3Cpath%20d%3D'M51%2064.25V101C51%20119%2064%20132%20100%20151V128L70%20110.5V75.5Z'%20fill%3D'%23B68AFF'%2F%3E%3Cpath%20d%3D'M100%20151C124%20138.4%20137%20130%20144.5%20119L130%20110.5L100%20128Z'%20fill%3D'%23BDA4FF'%2F%3E%3Cpath%20d%3D'M100%2036L130%2075.5L100%2058Z'%20fill%3D'%239994FF'%2F%3E%3Cpath%20d%3D'M100%2036L149%2064.25L130%2075.5Z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <style>
+    :root {
+      --cream: #f5efe2;
+      --dark: #151510;
+      --navy: #0F172A;
+      --royal: #2563EB;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --orange: #F97316;
+      --red: #EF4444;
+      --u: min(calc(100vw / 1600), calc(100vh / 900));
+      --font-display: 'Antonio', 'DIN Condensed', 'Barlow Condensed', 'Oswald', 'Bahnschrift Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+      --font-sans: 'Manrope', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+      color: var(--cream);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Layer 0: 3D WebGL Canopy (vertically mirrored) */
+    #valley {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #08080a;
+    }
+
+    #valley .js-canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .js-canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform: scaleY(-1);
+    }
+
+    /* Layer 1: 2D Falling Petals */
+    #petals {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Layer 2: UI Overlay */
+    .ui {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.6s ease;
+    }
+
+    .ui.on {
+      opacity: 1;
+    }
+
+    .ui a,
+    .ui button {
+      pointer-events: auto;
+    }
+
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(24 * var(--u)) calc(44 * var(--u)) 0;
+    }
+
+    .logo {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: calc(26 * var(--u));
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      text-decoration: none;
+      line-height: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .logo:hover {
+      opacity: 0.78;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: calc(44 * var(--u));
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: calc(14.5 * var(--u));
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    nav a {
+      color: var(--cream);
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+
+    nav a:not(.pill):hover {
+      opacity: 0.6;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(46 * var(--u));
+      padding: 0 calc(26 * var(--u));
+      border-radius: 99px;
+      background: var(--cream);
+      color: var(--dark);
+      transition: transform 0.25s ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+
+    .hero {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-stretch: condensed;
+      font-size: calc(158 * var(--u));
+      line-height: 0.92;
+      letter-spacing: -0.012em;
+      white-space: nowrap;
+      color: var(--cream);
+      text-shadow: 0 4px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .cap {
+      margin: calc(48 * var(--u)) 0 0;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: calc(20 * var(--u));
+      line-height: 1.3;
+      color: var(--cream);
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .go {
+      margin-top: calc(34 * var(--u));
+      width: calc(58 * var(--u));
+      height: calc(58 * var(--u));
+      border-radius: 50%;
+      border: 1.5px solid var(--cream);
+      display: grid;
+      place-items: center;
+      color: var(--cream);
+      text-decoration: none;
+      background: transparent;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .go svg {
+      width: calc(22 * var(--u));
+      height: calc(22 * var(--u));
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+
+    .go:hover,
+    .go:focus-visible {
+      background: var(--cream);
+      color: var(--dark);
+      outline: none;
+    }
+
+    .corner {
+      position: absolute;
+      right: calc(44 * var(--u));
+      bottom: calc(44 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(18 * var(--u));
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: calc(12.5 * var(--u));
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .corner i {
+      display: block;
+      width: 1px;
+      height: calc(26 * var(--u));
+      background: rgba(245, 239, 226, 0.45);
+    }
+
+    .sound {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: var(--cream);
+      width: calc(28 * var(--u));
+      height: calc(28 * var(--u));
+      display: grid;
+      place-items: center;
+      transition: opacity 0.2s ease;
+    }
+
+    .sound:hover {
+      opacity: 0.72;
+    }
+
+    .sound svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sound svg path:first-child {
+      fill: currentColor;
+    }
+
+    .sound svg .w,
+    .sound svg .x {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sound[aria-pressed="false"] .w {
+      display: none;
+    }
+
+    .sound[aria-pressed="true"] .x {
+      display: none;
+    }
+
+    /* Layer 3: Loader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      background: #000;
+      display: grid;
+      place-items: center;
+      transition: opacity 1s ease;
+    }
+
+    .loader.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader span {
+      width: max(6px, calc(9 * var(--u)));
+      height: max(6px, calc(9 * var(--u)));
+      border-radius: 50%;
+      background: var(--cream);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(0.4);
+        opacity: 0.4;
+      }
+    }
+
+    /* =========================================================================
+       LAYER 4: CREDORA STUDIO OVERLAY DRAWER (z-index: 10)
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(8, 11, 22, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: auto;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 980px;
+      max-height: min(86vh, 780px);
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(10, 14, 28, 0.96));
+      border: 1px solid rgba(245, 239, 226, 0.16);
+      border-radius: 20px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 239, 226, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(14px) scale(0.985);
+      transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+    }
+
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(245, 239, 226, 0.12);
+      flex-shrink: 0;
+    }
+
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--royal);
+      box-shadow: 0 0 12px var(--royal);
+    }
+
+    .drawer-brand strong {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+    }
+
+    .drawer-brand span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(245, 239, 226, 0.56);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: 99px;
+      border: 1px solid rgba(245, 239, 226, 0.1);
+    }
+
+    .drawer-tab {
+      border: 0;
+      background: transparent;
+      color: rgba(245, 239, 226, 0.68);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .drawer-tab:hover {
+      color: var(--cream);
+    }
+
+    .drawer-tab.active {
+      background: var(--royal);
+      color: #fff;
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 239, 226, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cream);
+      font-size: 18px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      background: var(--cream);
+      color: var(--dark);
+    }
+
+    .drawer-body {
+      padding: 24px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #60A5FA;
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+
+    .sec-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(245, 239, 226, 0.72);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .card-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(245, 239, 226, 0.1);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .metric-val {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--cream);
+    }
+
+    .metric-lbl {
+      font-size: 12px;
+      color: rgba(245, 239, 226, 0.6);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .feature-card h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(245, 239, 226, 0.66);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      color: #DBEAFE;
+    }
+
+    .tag-pill.muted {
+      background: rgba(245, 239, 226, 0.06);
+      border-color: rgba(245, 239, 226, 0.12);
+      color: rgba(245, 239, 226, 0.8);
+    }
+
+    /* Analyzer Tab */
+    .analyzer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-sm {
+      border: 1px solid rgba(245, 239, 226, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-sm:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-sm.primary {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #fff;
+    }
+
+    .btn-sm.primary:hover {
+      background: #1D4ED8;
+    }
+
+    .review-input {
+      width: 100%;
+      min-height: 104px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 239, 226, 0.18);
+      background: rgba(5, 8, 18, 0.65);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .review-input:focus {
+      border-color: var(--royal);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-top: 6px;
+    }
+
+    .xai-box {
+      background: rgba(5, 8, 18, 0.55);
+      border: 1px solid rgba(245, 239, 226, 0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: rgba(245, 239, 226, 0.86);
+    }
+
+    .xai-flag {
+      background: rgba(239, 68, 68, 0.22);
+      border-bottom: 1.5px solid var(--red);
+      color: #FECACA;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .xai-good {
+      background: rgba(16, 185, 129, 0.2);
+      border-bottom: 1.5px solid var(--emerald);
+      color: #A7F3D0;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Trust Scores Tab */
+    .scores-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(245, 239, 226, 0.1);
+    }
+
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(245, 239, 226, 0.54);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    .sent-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 12px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Agent Tab */
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .pipe-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 239, 226, 0.12);
+      color: rgba(245, 239, 226, 0.8);
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .prompt-chip {
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      background: rgba(37, 99, 235, 0.12);
+      color: #DBEAFE;
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .prompt-chip:hover {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: #60A5FA;
+    }
+
+    .agent-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .agent-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 239, 226, 0.18);
+      background: rgba(5, 8, 18, 0.65);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .agent-input:focus {
+      border-color: var(--royal);
+    }
+
+    .agent-console {
+      background: rgba(5, 8, 18, 0.68);
+      border: 1px solid rgba(245, 239, 226, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 160px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: rgba(245, 239, 226, 0.88);
+    }
+
+    .agent-console pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      color: #BFDBFE;
+    }
+
+    /* Mobile <= 820px */
+    @media (max-width: 820px) {
+      :root {
+        --u: 1px;
+      }
+
+      header {
+        padding: 18px 18px 0;
+      }
+
+      .logo {
+        font-size: 22px;
+      }
+
+      nav {
+        gap: 0;
+      }
+
+      nav a:not(.pill) {
+        display: none;
+      }
+
+      .pill {
+        height: 40px;
+        padding: 0 18px;
+        font-size: 12px;
+      }
+
+      .hero {
+        left: 20px;
+        right: 20px;
+        transform: translateY(-46%);
+      }
+
+      h1 {
+        font-size: clamp(64px, 19vw, 96px);
+        white-space: normal;
+      }
+
+      .cap {
+        margin-top: 28px;
+        font-size: 17px;
+      }
+
+      .go {
+        margin-top: 28px;
+        width: 54px;
+        height: 54px;
+      }
+
+      .go svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .corner {
+        left: 20px;
+        right: 20px;
+        bottom: 30px;
+        justify-content: center;
+        font-size: 11px;
+        gap: 14px;
+      }
+
+      .corner i {
+        height: 20px;
+      }
+
+      .sound {
+        width: 24px;
+        height: 24px;
+      }
+
+      .drawer-backdrop {
+        padding: 12px;
+      }
+
+      .drawer-top {
+        flex-wrap: wrap;
+        padding: 14px 16px;
+      }
+
+      .drawer-tabs {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .drawer-body {
+        padding: 16px;
+      }
+
+      .metric-grid,
+      .feature-grid,
+      .result-grid,
+      .scores-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .loader span {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="valley" aria-hidden="true"><div class="js-canvas-container"></div></div>
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <div class="ui" id="ui">
+    <header>
+      <a class="logo" href="#" aria-label="Credora"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgOTYiIGZpbGw9Im5vbmUiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iQ3JlZG9yYSI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyaC1vdGwiIHgxPSIzMiIgeTE9IjUzIiB4Mj0iMTAwIiB5Mj0iMTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJGNkRGNiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0QjVDRUIiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtb3RyIiB4MT0iMTAwIiB5MT0iMTQiIHgyPSIxNjgiIHkyPSI1MyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN0I3Q0ZGIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRCNjZGNSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyaC1vbCIgeDE9IjMyIiB5MT0iNTMiIHgyPSIxMDAiIHkyPSIxNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM1NEFEOCIgLz48c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzJBNThFQyIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzNTczRkEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtb2JyIiB4MT0iMTAwIiB5MT0iMTc0IiB4Mj0iMTU5IiB5Mj0iMTI3IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMyMjNGQTgiIC8+PHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiMyQjU2REYiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNDE3QkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3JoLWl0bCIgeDE9IjUxIiB5MT0iNjQiIHgyPSIxMDAiIHkyPSIzNiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRTVENEZGIiAvPjxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjQTg5MUZGIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzc5NzRGNyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyaC1pbCIgeDE9IjUxIiB5MT0iNjQiIHgyPSIxMDAiIHkyPSIxNTEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzc5NTdGQSIgLz48c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI0FFN0RGRiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFN0NFRkYiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtaWJyIiB4MT0iMTAwIiB5MT0iMTUxIiB4Mj0iMTQ0LjUiIHkyPSIxMTkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzg3NkNGNSIgLz48c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iI0JDQTRGRiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFNEQ0RkYiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtcGEiIHgxPSIxMDAiIHkxPSIzNiIgeDI9IjEzMCIgeTI9Ijc1LjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0E5QTFGRiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3QzgwRjgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtcGgiIHgxPSIxMDAiIHkxPSIzNiIgeDI9IjE0NCIgeTI9IjY4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEN0QwRkYiIC8+PHN0b3Agb2Zmc2V0PSI1MiUiIHN0b3AtY29sb3I9IiNGN0Y0RkYiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC04IDUpIHNjYWxlKDAuNDYpIj4KICAgIDxwYXRoIGQ9Ik0xMDAgMTRMMzIgNTNWOTZDMzIgMTI2IDUyIDE0OCAxMDAgMTc0QzEyOS44IDE1Ny45IDE0OC44IDE0My4zIDE1OSAxMjcuNEwxMzAgMTEwLjVMMTAwIDEyOEw3MCAxMTAuNVY3NS41TDEwMCA1OEwxMzAgNzUuNUwxNjggNTNaIiBmaWxsPSIjM0I1QkZGIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNEwzMiA1M0w1MSA2NC4yNUwxMDAgMzZaIiBmaWxsPSJ1cmwoI2NyaC1vdGwpIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNEwxNjggNTNMMTQ5IDY0LjI1TDEwMCAzNloiIGZpbGw9InVybCgjY3JoLW90cikiIC8+CiAgICA8cGF0aCBkPSJNMzIgNTNWOTZDMzIgMTI2IDUyIDE0OCAxMDAgMTc0VjE1MUM2NCAxMzIgNTEgMTE5IDUxIDEwMVY2NC4yNVoiIGZpbGw9InVybCgjY3JoLW9sKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMTc0QzEyOS44IDE1Ny45IDE0OC44IDE0My4zIDE1OSAxMjcuNEwxNDQuNSAxMTlDMTM3IDEzMCAxMjQgMTM4LjQgMTAwIDE1MVoiIGZpbGw9InVybCgjY3JoLW9icikiIC8+CiAgICA8cGF0aCBkPSJNMTAwIDM2TDUxIDY0LjI1TDcwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjcmgtaXRsKSIgLz4KICAgIDxwYXRoIGQ9Ik01MSA2NC4yNVYxMDFDNTEgMTE5IDY0IDEzMiAxMDAgMTUxVjEyOEw3MCAxMTAuNVY3NS41WiIgZmlsbD0idXJsKCNjcmgtaWwpIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNTFDMTI0IDEzOC40IDEzNyAxMzAgMTQ0LjUgMTE5TDEzMCAxMTAuNUwxMDAgMTI4WiIgZmlsbD0idXJsKCNjcmgtaWJyKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMzZMMTMwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjcmgtcGEpIiAvPgogICAgPHBhdGggZD0iTTEwMCAzNkwxNDkgNjQuMjVMMTMwIDc1LjVaIiBmaWxsPSJ1cmwoI2NyaC1waCkiIC8+CiAgPC9nPgoKICA8dGV4dCB4PSI5MiIgeT0iNjQiIGZpbGw9IiNGNEYyRkYiIGZvbnQtZmFtaWx5PSImIzM5O0ludGVyIFRpZ2h0JiMzOTssICYjMzk7SW50ZXImIzM5OywgJiMzOTtQbHVzIEpha2FydGEgU2FucyYjMzk7LCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTAiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSItMC4wMjVlbSI+Q3JlZG9yYTwvdGV4dD4KPC9zdmc+" width="135" height="36" alt="Credora" /></a>
+      <nav aria-label="Main">
+        <a href="#analyzer" data-panel="analyzer">Analyzer</a>
+        <a href="#scores" data-panel="scores">Trust Scores</a>
+        <a href="#agent" data-panel="agent">Credora AI</a>
+        <a class="pill" href="#studio" data-panel="overview">Launch Studio</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Trust, measured.</h1>
+      <p class="cap">Making credibility measurable.<br>AI-powered fake review detection &amp; seller trust auditing.</p>
+      <a class="go" href="/home" id="go" aria-label="Explore Credora Studio">
+        <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <div class="corner">
+      <span>Scroll to explore</span><i></i>
+      <button class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/>
+          <path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+          <path class="x" d="m16 10 4 4m0-4-4 4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dismissible Credora Studio Overlay Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-top">
+        <div class="drawer-brand">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiBmaWxsPSJub25lIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNyZWRvcmEiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1vdGwiIHgxPSIzMiIgeTE9IjUzIiB4Mj0iMTAwIiB5Mj0iMTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJGNkRGNiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNEI1Q0VCIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3Itb3RyIiB4MT0iMTAwIiB5MT0iMTQiIHgyPSIxNjgiIHkyPSI1MyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN0I3Q0ZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0QjY2RjUiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1vbCIgeDE9IjMyIiB5MT0iNTMiIHgyPSIxMDAiIHkyPSIxNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM1NEFEOCIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiMyQTU4RUMiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM1NzNGQSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyLW9iciIgeDE9IjEwMCIgeTE9IjE3NCIgeDI9IjE1OSIgeTI9IjEyNyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMjIzRkE4IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzJCNTZERiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNDE3QkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3ItaXRsIiB4MT0iNTEiIHkxPSI2NCIgeDI9IjEwMCIgeTI9IjM2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNFNUQ0RkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjQTg5MUZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3OTc0RjciIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1pbCIgeDE9IjUxIiB5MT0iNjQiIHgyPSIxMDAiIHkyPSIxNTEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzc5NTdGQSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiNBRTdERkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0U3Q0VGRiIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyLWliciIgeDE9IjEwMCIgeTE9IjE1MSIgeDI9IjE0NC41IiB5Mj0iMTE5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4NzZDRjUiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjQkNBNEZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFNEQ0RkYiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjci1wcmlzbS1hIiB4MT0iMTAwIiB5MT0iMzYiIHgyPSIxMzAiIHkyPSI3NS41IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNBOUExRkYiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzdDODBGOCIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyLXByaXNtLWhpIiB4MT0iMTAwIiB5MT0iMzYiIHgyPSIxNDQiIHkyPSI2OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRDdEMEZGIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUyJSIgc3RvcC1jb2xvcj0iI0Y3RjRGRiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgNikiPgogICAgCiAgICA8cGF0aCBkPSJNMTAwIDE0TDMyIDUzVjk2QzMyIDEyNiA1MiAxNDggMTAwIDE3NEMxMjkuOCAxNTcuOSAxNDguOCAxNDMuMyAxNTkgMTI3LjRMMTMwIDExMC41TDEwMCAxMjhMNzAgMTEwLjVWNzUuNUwxMDAgNThMMTMwIDc1LjVMMTY4IDUzWiIgZmlsbD0iIzNCNUJGRiIgLz4KCiAgICAKICAgIDxwYXRoIGQ9Ik0xMDAgMTRMMzIgNTNMNTEgNjQuMjVMMTAwIDM2WiIgZmlsbD0idXJsKCNjci1vdGwpIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNEwxNjggNTNMMTQ5IDY0LjI1TDEwMCAzNloiIGZpbGw9InVybCgjY3Itb3RyKSIgLz4KICAgIDxwYXRoIGQ9Ik0zMiA1M1Y5NkMzMiAxMjYgNTIgMTQ4IDEwMCAxNzRWMTUxQzY0IDEzMiA1MSAxMTkgNTEgMTAxVjY0LjI1WiIgZmlsbD0idXJsKCNjci1vbCkiIC8+CiAgICA8cGF0aCBkPSJNMTAwIDE3NEMxMjkuOCAxNTcuOSAxNDguOCAxNDMuMyAxNTkgMTI3LjRMMTQ0LjUgMTE5QzEzNyAxMzAgMTI0IDEzOC40IDEwMCAxNTFaIiBmaWxsPSJ1cmwoI2NyLW9icikiIC8+CgogICAgCiAgICA8cGF0aCBkPSJNMTAwIDM2TDUxIDY0LjI1TDcwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjci1pdGwpIiAvPgogICAgPHBhdGggZD0iTTUxIDY0LjI1VjEwMUM1MSAxMTkgNjQgMTMyIDEwMCAxNTFWMTI4TDcwIDExMC41Vjc1LjVaIiBmaWxsPSJ1cmwoI2NyLWlsKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMTUxQzEyNCAxMzguNCAxMzcgMTMwIDE0NC41IDExOUwxMzAgMTEwLjVMMTAwIDEyOFoiIGZpbGw9InVybCgjY3ItaWJyKSIgLz4KCiAgICAKICAgIDxwYXRoIGQ9Ik0xMDAgMzZMMTMwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjci1wcmlzbS1hKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMzZMMTQ5IDY0LjI1TDEzMCA3NS41WiIgZmlsbD0idXJsKCNjci1wcmlzbS1oaSkiIC8+CiAgPC9nPgo8L3N2Zz4=" width="32" height="32" alt="" />
+          <div>
+            <strong id="drawerHeading">Credora Studio</strong>
+            <span style="display:block">Making credibility measurable.</span>
+          </div>
+        </div>
+
+        <div class="drawer-tabs" role="tablist" aria-label="Credora Studio Sections">
+          <button type="button" class="drawer-tab active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+          <button type="button" class="drawer-tab" data-tab="analyzer" role="tab" aria-selected="false">Review Analyzer</button>
+          <button type="button" class="drawer-tab" data-tab="scores" role="tab" aria-selected="false">Trust Scores</button>
+          <button type="button" class="drawer-tab" data-tab="agent" role="tab" aria-selected="false">Credora AI</button>
+        </div>
+
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="Close Credora Studio">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- TAB 1: OVERVIEW -->
+        <div class="tab-pane active" id="tab-overview" role="tabpanel">
+          <div class="sec-kicker">Credora — Enterprise Trust Intelligence CRM</div>
+          <h2 class="sec-title">AI-Powered Fake Review Detection &amp; Seller Trust Auditing System</h2>
+          <p class="sec-desc">Combines Machine Learning (Scikit-learn, PyTorch), NLP (TF-IDF + DistilBERT), and a LangGraph AI Auditing Agent to detect synthetic reviews, evaluate seller credibility, and monitor product trustworthiness.</p>
+
+          <div class="metric-grid">
+            <div class="card-box">
+              <div class="metric-val">40,432</div>
+              <div class="metric-lbl">Total Labeled Reviews<br>Foundation ML Dataset</div>
+            </div>
+            <div class="card-box">
+              <div class="metric-val">20,216</div>
+              <div class="metric-lbl">Computer-Generated &amp;<br>20,216 Original Split</div>
+            </div>
+            <div class="card-box">
+              <div class="metric-val">10</div>
+              <div class="metric-lbl">Product Categories<br>Cross-Domain Coverage</div>
+            </div>
+            <div class="card-box">
+              <div class="metric-val">5</div>
+              <div class="metric-lbl">Star Rating Levels<br>Anomaly Calibration</div>
+            </div>
+          </div>
+
+          <div class="sec-kicker">6 Mandatory Core Features</div>
+          <div class="feature-grid">
+            <div class="card-box feature-card">
+              <h4>1. Fake Review Detection</h4>
+              <p>Single &amp; bulk CSV NLP classification, synthetic text &amp; duplicate detection, confidence %, and XAI flags.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>2. Rating Distribution Analysis</h4>
+              <p>Detects 5-star spikes, unusual 1-star waves, rating-vs-sentiment mismatches, and manipulation signals.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>3. Reviewer Behaviour Analysis</h4>
+              <p>Flags excessive posting frequency, repeated copy across SKUs, and coordinated reviewer networks.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>4. Trust Auditing Agent</h4>
+              <p>Autonomous conversational assistant to investigate anomalies, filter suspicious feedback, and file cases.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>5. Adjusted Product Trust Score</h4>
+              <p>Recalculates true product ratings from retained genuine reviews alongside a 0–100 reliability score.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>6. Buyer Sentiment Analysis</h4>
+              <p>Summarizes positive, neutral, and negative feedback, strengths, and complaints from genuine buyers.</p>
+            </div>
+          </div>
+
+          <div class="sec-kicker">5 User Roles</div>
+          <div class="pill-list">
+            <span class="tag-pill">Super Admin</span>
+            <span class="tag-pill">Admin</span>
+            <span class="tag-pill">Fraud Analyst</span>
+            <span class="tag-pill">Auditor</span>
+            <span class="tag-pill">Viewer</span>
+          </div>
+
+          <div class="sec-kicker">12 Core CRM Modules</div>
+          <div class="pill-list">
+            <span class="tag-pill muted">Dashboard</span>
+            <span class="tag-pill muted">Review Analyzer</span>
+            <span class="tag-pill muted">Bulk Analysis</span>
+            <span class="tag-pill muted">Seller Management</span>
+            <span class="tag-pill muted">Product Intelligence</span>
+            <span class="tag-pill muted">Audit Cases</span>
+            <span class="tag-pill muted">Credora AI</span>
+            <span class="tag-pill muted">Risk Intelligence</span>
+            <span class="tag-pill muted">Reports</span>
+            <span class="tag-pill muted">Model Analytics</span>
+            <span class="tag-pill muted">Team Management</span>
+            <span class="tag-pill muted">Settings</span>
+          </div>
+        </div>
+
+        <!-- TAB 2: REVIEW ANALYZER -->
+        <div class="tab-pane" id="tab-analyzer" role="tabpanel">
+          <div class="sec-kicker">Single-Review NLP &amp; Explainable AI (XAI)</div>
+          <h2 class="sec-title">Review Authenticity Analyzer</h2>
+          <p class="sec-desc">Paste any marketplace review below to run Credora's client-side heuristic authenticity &amp; XAI inspection.</p>
+
+          <div class="analyzer-controls">
+            <button type="button" class="btn-sm" id="btnSampleFake">Load Suspicious Sample</button>
+            <button type="button" class="btn-sm" id="btnSampleReal">Load Genuine Sample</button>
+            <button type="button" class="btn-sm primary" id="btnAnalyze">Analyze Review</button>
+          </div>
+
+          <textarea class="review-input" id="reviewInput" aria-label="Review text to analyze">Best product ever!! Five stars highly recommend! Amazing quality, fast shipping, best purchase I have ever made in my life!! Must buy, 10/10 would recommend to everyone!!</textarea>
+
+          <div class="result-grid">
+            <div class="card-box">
+              <div class="metric-lbl" style="margin-top:0">Review Authenticity Score</div>
+              <div class="metric-val" id="resScore">28 / 100</div>
+              <div class="risk-badge" id="resBadge">Critical Risk</div>
+            </div>
+            <div class="card-box">
+              <div class="metric-lbl" style="margin-top:0">NLP Classification</div>
+              <div class="metric-val" style="font-size:20px;margin-top:6px" id="resClass">Computer-Generated</div>
+              <div class="metric-lbl" id="resConf">Confidence: 94%</div>
+            </div>
+            <div class="card-box">
+              <div class="metric-lbl" style="margin-top:0">Primary Signal</div>
+              <div class="metric-val" style="font-size:18px;margin-top:6px" id="resSignal">Promotional Superlatives</div>
+              <div class="metric-lbl" id="resDetail">Excessive punctuation &amp; generic praise</div>
+            </div>
+          </div>
+
+          <div class="sec-kicker">Explainable AI (XAI) Highlighted Rationale</div>
+          <div class="xai-box" id="resXai"></div>
+        </div>
+
+        <!-- TAB 3: TRUST SCORES -->
+        <div class="tab-pane" id="tab-scores" role="tabpanel">
+          <div class="sec-kicker">Credora Intelligence Scoring System</div>
+          <h2 class="sec-title">Three Scores &amp; Adjusted Product Audit</h2>
+
+          <div class="feature-grid" style="margin-bottom:18px">
+            <div class="card-box feature-card">
+              <h4>Review Authenticity Score</h4>
+              <p>Estimates whether individual review text resembles original human writing or synthetic generation.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>Product Trust Score</h4>
+              <p>Evaluates overall reliability of product feedback and recalculates the adjusted star rating.</p>
+            </div>
+            <div class="card-box feature-card">
+              <h4>Seller Credibility Score</h4>
+              <p>Evaluates seller-level manipulation risk across SKUs, reviewer networks, and historical audits.</p>
+            </div>
+          </div>
+
+          <div class="scores-split">
+            <div class="card-box">
+              <div class="sec-kicker">5-Tier Risk Classification</div>
+              <table class="data-table">
+                <thead>
+                  <tr><th>Score</th><th>Classification</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">90–100</td><td><span class="status-dot" style="background:var(--emerald)"></span>Very low risk</td></tr>
+                  <tr><td class="mono">75–89</td><td><span class="status-dot" style="background:var(--emerald)"></span>Low risk</td></tr>
+                  <tr><td class="mono">60–74</td><td><span class="status-dot" style="background:var(--amber)"></span>Moderate risk</td></tr>
+                  <tr><td class="mono">40–59</td><td><span class="status-dot" style="background:var(--orange)"></span>High risk</td></tr>
+                  <tr><td class="mono">0–39</td><td><span class="status-dot" style="background:var(--red)"></span>Critical risk</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card-box">
+              <div class="sec-kicker">Adjusted Product Trust Score (Illustrative Audit)</div>
+              <table class="data-table">
+                <thead>
+                  <tr><th>Metric</th><th>Before Audit</th><th>After Audit</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Reviews included</td><td class="mono">1,000</td><td class="mono">720</td></tr>
+                  <tr><td>Average rating</td><td class="mono">4.5 / 5</td><td class="mono" style="color:var(--amber)">4.31 / 5</td></tr>
+                  <tr><td>Suspicious excluded</td><td class="mono">0</td><td class="mono" style="color:var(--red)">280</td></tr>
+                  <tr><td>Review trust score</td><td class="mono">—</td><td class="mono" style="color:var(--emerald)">72 / 100</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="sec-kicker">Genuine Buyer Sentiment Snapshot (720 Retained Reviews)</div>
+            <div class="sent-bar" aria-label="Sentiment breakdown: 68% positive, 19% neutral, 13% negative">
+              <div style="width:68%;background:var(--emerald)"></div>
+              <div style="width:19%;background:var(--amber)"></div>
+              <div style="width:13%;background:var(--red)"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:rgba(245,239,226,0.78)">
+              <span><strong style="color:var(--emerald)">68% Positive</strong> — Battery life, acoustic clarity, build finish</span>
+              <span><strong style="color:var(--amber)">19% Neutral</strong> — Average carrying case size</span>
+              <span><strong style="color:var(--red)">13% Negative</strong> — Bluetooth multipoint latency on desktop</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: CREDORA AI AGENT -->
+        <div class="tab-pane" id="tab-agent" role="tabpanel">
+          <div class="sec-kicker">Autonomous LangGraph Auditing Assistant</div>
+          <h2 class="sec-title">Credora AI Console</h2>
+
+          <div class="pipeline" aria-label="Autonomous auditing pipeline">
+            <span class="pipe-step">1. Upload Reviews</span>
+            <span class="pipe-step">2. Validate &amp; Clean</span>
+            <span class="pipe-step">3. NLP Classification</span>
+            <span class="pipe-step">4. Rating Patterns</span>
+            <span class="pipe-step">5. Reviewer Behaviour</span>
+            <span class="pipe-step">6. Manipulation Risk</span>
+            <span class="pipe-step">7. Flag Suspicious</span>
+            <span class="pipe-step">8. Recalculate Trust</span>
+            <span class="pipe-step">9. Summarize Sentiment</span>
+            <span class="pipe-step">10. Audit Report</span>
+          </div>
+
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" data-prompt="high-risk">Show me all high-risk reviews</button>
+            <button type="button" class="prompt-chip" data-prompt="explain">Explain why this review was flagged</button>
+            <button type="button" class="prompt-chip" data-prompt="recalc">Recalculate ratings after removing suspicious reviews</button>
+            <button type="button" class="prompt-chip" data-prompt="sentiment">Summarize positive and negative buyer feedback</button>
+            <button type="button" class="prompt-chip" data-prompt="report">Generate a detailed audit report</button>
+          </div>
+
+          <form class="agent-form" id="agentForm">
+            <input type="text" class="agent-input" id="agentInput" placeholder="Ask Credora AI about suspicious reviews, sellers, or audit cases..." />
+            <button type="submit" class="btn-sm primary">Ask Agent</button>
+          </form>
+
+          <div class="agent-console" id="agentConsole">
+            <strong>Credora AI Ready.</strong> Select a prompt above or enter a query to inspect flagged reviews, recalculate adjusted product trust scores, or generate an audit report.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loader" id="loader"><span></span></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DETERMINISTIC PRNG & VALUE NOISE
+      // =========================================================================
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hash2(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      function noise2D(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = hash2(ix, iy);
+        const b = hash2(ix + 1, iy);
+        const c = hash2(ix, iy + 1);
+        const d = hash2(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+      }
+
+      function fbm2D(x, y) {
+        let v = 0;
+        let amp = 0.5;
+        for (let i = 0; i < 3; i++) {
+          v += amp * noise2D(x, y);
+          x *= 2.03;
+          y *= 2.03;
+          amp *= 0.5;
+        }
+        return v;
+      }
+
+      // =========================================================================
+      // 2. SHARED INTERACTION STATE
+      // =========================================================================
+      const state = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        mouseX: 0.72,
+        mouseY: 0.74,
+        animMouseX: 0.72,
+        animMouseY: 0.74,
+        // Virtual scroll
+        scrollU: 0,
+        scrollRange: Math.min(15 * Math.max(window.innerWidth, window.innerHeight), 20000),
+        cameraProgress: 0,
+        velocity: 0,
+        autoScroll: true,
+        autoScrollEase: 1,
+        // Hover dispersal on #go
+        buttonHover: false,
+        buttonHoverProgress: 0,
+        // Drawer state
+        drawerOpen: false,
+        // Intro
+        ready: false,
+        introTime: 0,
+        uiShown: false
+      };
+
+      // =========================================================================
+      // 3. GENERATIVE AMBIENT NIGHT-GARDEN AUDIO (WEB AUDIO API, ZERO NETWORK)
+      // =========================================================================
+      const audioStore = (function () {
+        let ctx = null;
+        let masterGain = null;
+        let filterNode = null;
+        let isMuted = true;
+        let initialized = false;
+        let targetCutoff = 2600;
+
+        function initAudio() {
+          if (initialized) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+
+          filterNode = ctx.createBiquadFilter();
+          filterNode.type = 'lowpass';
+          filterNode.frequency.value = 2600;
+          filterNode.Q.value = 0.7;
+
+          filterNode.connect(masterGain);
+          masterGain.connect(ctx.destination);
+
+          const freqs = [146.83, 220.0, 277.18, 329.63, 440.0, 554.37];
+          freqs.forEach(function (f, idx) {
+            const osc = ctx.createOscillator();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = f;
+
+            const oscGain = ctx.createGain();
+            oscGain.gain.value = idx < 2 ? 0.045 : 0.018;
+
+            const lfo = ctx.createOscillator();
+            lfo.type = 'sine';
+            lfo.frequency.value = 0.07 + idx * 0.023;
+            const lfoGain = ctx.createGain();
+            lfoGain.gain.value = idx < 2 ? 0.018 : 0.01;
+            lfo.connect(lfoGain);
+            lfoGain.connect(oscGain.gain);
+
+            const detuneLfo = ctx.createOscillator();
+            detuneLfo.type = 'sine';
+            detuneLfo.frequency.value = 0.05 + idx * 0.017;
+            const detuneGain = ctx.createGain();
+            detuneGain.gain.value = 3.5;
+            detuneLfo.connect(detuneGain);
+            detuneGain.connect(osc.detune);
+
+            osc.connect(oscGain);
+            oscGain.connect(filterNode);
+            osc.start();
+            lfo.start();
+            detuneLfo.start();
+          });
+
+          const bufLen = ctx.sampleRate * 4;
+          const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2) * 0.18;
+          }
+          const breeze = ctx.createBufferSource();
+          breeze.buffer = noiseBuf;
+          breeze.loop = true;
+
+          const breezeFilter = ctx.createBiquadFilter();
+          breezeFilter.type = 'bandpass';
+          breezeFilter.frequency.value = 520;
+          breezeFilter.Q.value = 0.6;
+
+          const breezeGain = ctx.createGain();
+          breezeGain.gain.value = 0.06;
+
+          breeze.connect(breezeFilter);
+          breezeFilter.connect(breezeGain);
+          breezeGain.connect(filterNode);
+          breeze.start();
+
+          initialized = true;
+        }
+
+        function toggleMute() {
+          initAudio();
+          if (!ctx) return false;
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          isMuted = !isMuted;
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setTargetAtTime(isMuted ? 0.0001 : 0.45, now, 0.35);
+          return !isMuted;
+        }
+
+        function setMuffled(muffled) {
+          targetCutoff = muffled ? 340 : 2600;
+          if (ctx && filterNode) {
+            filterNode.frequency.setTargetAtTime(targetCutoff, ctx.currentTime, 0.25);
+          }
+        }
+
+        return { toggleMute, setMuffled };
+      })();
+
+      const soundBtn = document.getElementById('sound');
+      soundBtn.addEventListener('click', function () {
+        const active = audioStore.toggleMute();
+        soundBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      // =========================================================================
+      // 4. PROCEDURAL BOTANICAL SPRITE ATLASES (1500x1312, 8x7 GRID, SHEET A & B)
+      // =========================================================================
+      function generateSpriteAtlases() {
+        const W = 1500;
+        const H = 1312;
+        const COLS = 8;
+        const ROWS = 7;
+        const CW = W / COLS;
+        const CH = H / ROWS;
+
+        const canvasA = document.createElement('canvas');
+        canvasA.width = W;
+        canvasA.height = H;
+        const ctx = canvasA.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+
+        function drawGlowBlob(x, y, r, colorInner, colorOuter) {
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, colorInner);
+          g.addColorStop(0.55, colorOuter);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function drawBlossom(x, y, radius, cOuter, cInner, cCenter, rot) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          for (let p = 0; p < 5; p++) {
+            const a = (p / 5) * Math.PI * 2;
+            ctx.save();
+            ctx.rotate(a);
+            const g = ctx.createRadialGradient(0, -radius * 0.45, radius * 0.08, 0, -radius * 0.5, radius * 0.72);
+            g.addColorStop(0, cInner);
+            g.addColorStop(0.65, cOuter);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(0, -radius * 0.48, radius * 0.34, radius * 0.54, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          drawGlowBlob(0, 0, radius * 0.3, cCenter, cInner);
+          ctx.restore();
+        }
+
+        function drawWisteria(cx, cy, cw, ch, rng, palette) {
+          const topY = cy + ch * 0.88;
+          const tipY = cy + ch * 0.08;
+          const len = topY - tipY;
+
+          ctx.strokeStyle = 'rgba(110, 62, 118, 0.55)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx + cw * 0.5, topY + 4);
+          ctx.quadraticCurveTo(
+            cx + cw * (0.5 + (rng() - 0.5) * 0.12),
+            cy + ch * 0.5,
+            cx + cw * (0.5 + (rng() - 0.5) * 0.08),
+            tipY + 10
+          );
+          ctx.stroke();
+
+          const aura = ctx.createRadialGradient(cx + cw * 0.5, cy + ch * 0.55, 4, cx + cw * 0.5, cy + ch * 0.55, cw * 0.42);
+          aura.addColorStop(0, palette.aura);
+          aura.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = aura;
+          ctx.fillRect(cx, cy, cw, ch);
+
+          const count = 44 + Math.floor(rng() * 14);
+          for (let i = 0; i < count; i++) {
+            const t = i / count;
+            const y = topY - t * len;
+            const spread = (1.0 - Math.pow(t, 0.85)) * cw * 0.31 + cw * 0.04;
+            const x = cx + cw * 0.5 + (rng() - 0.5) * 2.0 * spread;
+            const r = (1.0 - t * 0.55) * (9 + rng() * 8);
+
+            const col = rng() < 0.25 ? palette.deep : (rng() < 0.65 ? palette.mid : palette.light);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate((rng() - 0.5) * 0.7);
+            const g = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r * 1.15);
+            g.addColorStop(0, palette.highlight);
+            g.addColorStop(0.45, col);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 0.78, r * 1.15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function drawPeachGrapes(cx, cy, cw, ch, rng) {
+          const topY = cy + ch * 0.88;
+          const tipY = cy + ch * 0.14;
+          const len = topY - tipY;
+
+          ctx.strokeStyle = '#703E28';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx + cw * 0.5, topY + 8);
+          ctx.lineTo(cx + cw * 0.5, topY - 12);
+          ctx.stroke();
+
+          drawGlowBlob(cx + cw * 0.5, cy + ch * 0.55, cw * 0.4, 'rgba(240,160,96,0.28)', 'rgba(240,160,96,0)');
+
+          const berries = [];
+          const rows = 7;
+          for (let r = 0; r < rows; r++) {
+            const t = r / (rows - 1);
+            const y = topY - 10 - t * len;
+            const n = Math.max(1, Math.round((1 - t * 0.82) * 5.2));
+            const rowW = (n - 1) * 16;
+            for (let k = 0; k < n; k++) {
+              const bx = cx + cw * 0.5 - rowW * 0.5 + k * 16 + (rng() - 0.5) * 7;
+              const by = y + (rng() - 0.5) * 7;
+              const rad = 11.5 - t * 2.5 + rng() * 3.5;
+              berries.push({ x: bx, y: by, r: rad, d: rng() });
+            }
+          }
+          berries.sort(function (a, b) { return a.d - b.d; });
+
+          berries.forEach(function (b) {
+            const g = ctx.createRadialGradient(b.x - b.r * 0.28, b.y + b.r * 0.25, b.r * 0.1, b.x, b.y, b.r);
+            g.addColorStop(0, '#FFF0D4');
+            g.addColorStop(0.38, '#FFD8A8');
+            g.addColorStop(0.78, '#F0A060');
+            g.addColorStop(1, 'rgba(130, 58, 32, 0.2)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        function drawPinkSpray(cx, cy, cw, ch, rng, roseHeavy) {
+          const topY = cy + ch * 0.85;
+          const tipY = cy + ch * 0.14;
+          const len = topY - tipY;
+
+          drawGlowBlob(cx + cw * 0.5, cy + ch * 0.52, cw * 0.42, 'rgba(216,70,110,0.22)', 'rgba(216,70,110,0)');
+
+          const count = 9 + Math.floor(rng() * 5);
+          for (let i = 0; i < count; i++) {
+            const t = i / count;
+            const y = topY - t * len;
+            const spread = (1 - t * 0.72) * cw * 0.30 + cw * 0.05;
+            const x = cx + cw * 0.5 + (rng() - 0.5) * 2.0 * spread;
+            const rad = (1 - t * 0.35) * (15 + rng() * 11);
+            const cOuter = roseHeavy ? '#D8466E' : '#FF7FB0';
+            const cInner = roseHeavy ? '#FF7FB0' : '#FFC2DE';
+            drawBlossom(x, y, rad, cOuter, cInner, '#FFF2DF', rng() * Math.PI * 2);
+          }
+        }
+
+        function drawMixedSpray(cx, cy, cw, ch, rng) {
+          drawWisteria(cx, cy, cw, ch, rng, {
+            deep: '#6E4FC8',
+            mid: '#9C7BE0',
+            light: '#DCC8FF',
+            highlight: '#F3EAFF',
+            aura: 'rgba(156,123,224,0.22)'
+          });
+          for (let i = 0; i < 4; i++) {
+            const bx = cx + cw * (0.28 + rng() * 0.44);
+            const by = cy + ch * (0.35 + rng() * 0.45);
+            drawBlossom(bx, by, 14 + rng() * 6, '#FFE3EE', '#FFF5E8', '#FFD8A8', rng() * 6.28);
+          }
+          for (let i = 0; i < 5; i++) {
+            const bx = cx + cw * (0.34 + rng() * 0.32);
+            const by = cy + ch * (0.62 + rng() * 0.22);
+            const r = 8 + rng() * 4;
+            const g = ctx.createRadialGradient(bx - 2, by + 2, 1, bx, by, r);
+            g.addColorStop(0, '#FFF0D4');
+            g.addColorStop(0.5, '#FFD8A8');
+            g.addColorStop(1, 'rgba(240,160,96,0.15)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx, by, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        function drawVineLeaves(cx, cy, cw, ch, rng, tintRGB) {
+          const count = 8 + Math.floor(rng() * 5);
+          for (let i = 0; i < count; i++) {
+            const lx = cx + cw * (0.22 + rng() * 0.56);
+            const ly = cy + ch * (0.22 + rng() * 0.56);
+            const rw = 16 + rng() * 18;
+            const rh = 24 + rng() * 24;
+            const rot = rng() * Math.PI * 2;
+            const lum = 0.28 + rng() * 0.62;
+            const mult = 0.35 + 1.1 * lum;
+            const r = Math.min(255, Math.round(tintRGB[0] * mult));
+            const g = Math.min(255, Math.round(tintRGB[1] * mult));
+            const b = Math.min(255, Math.round(tintRGB[2] * mult));
+
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(rot);
+            const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, rh);
+            grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0.95)');
+            grad.addColorStop(0.75, 'rgba(' + Math.round(r * 0.65) + ',' + Math.round(g * 0.65) + ',' + Math.round(b * 0.65) + ',0.7)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(0, -rh);
+            ctx.bezierCurveTo(rw, -rh * 0.35, rw * 0.9, rh * 0.5, 0, rh);
+            ctx.bezierCurveTo(-rw * 0.9, rh * 0.5, -rw, -rh * 0.35, 0, -rh);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function drawWarmSparkle(cx, cy, cw, ch) {
+          const mx = cx + cw * 0.5;
+          const my = cy + ch * 0.5;
+          const coreR = cw * 0.1;
+          const haloR = coreR * 3.2;
+
+          const halo = ctx.createRadialGradient(mx, my, 0, mx, my, haloR);
+          halo.addColorStop(0, 'rgba(255, 196, 140, 0.35)');
+          halo.addColorStop(0.5, 'rgba(255, 196, 140, 0.12)');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(mx, my, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const core = ctx.createRadialGradient(mx, my, 0, mx, my, coreR * 1.4);
+          core.addColorStop(0, 'rgba(255, 246, 232, 1.0)');
+          core.addColorStop(0.45, 'rgba(255, 196, 140, 0.92)');
+          core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = core;
+          ctx.beginPath();
+          ctx.arc(mx, my, coreR * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const lilacPal = {
+          deep: '#7E5CD6',
+          mid: '#9C7BE0',
+          light: '#DCC8FF',
+          highlight: '#F4ECFF',
+          aura: 'rgba(156,123,224,0.26)'
+        };
+        const violetPal = {
+          deep: '#5335A8',
+          mid: '#6E4FC8',
+          light: '#B89BF5',
+          highlight: '#E2D4FF',
+          aura: 'rgba(110,79,200,0.28)'
+        };
+        const leafTints = [
+          [118, 38, 72],
+          [112, 62, 40],
+          [78, 40, 96]
+        ];
+
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            const cx = col * CW;
+            const cy = row * CH;
+            const rng = mulberry32((row + 1) * 1009 + (col + 1) * 9173);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(cx + 2, cy + 2, CW - 4, CH - 4);
+            ctx.clip();
+
+            if (row === 0) {
+              if (col % 2 === 0) drawPeachGrapes(cx, cy, CW, CH, rng);
+              else drawPinkSpray(cx, cy, CW, CH, rng, false);
+            } else if (row === 1) {
+              drawPinkSpray(cx, cy, CW, CH, rng, col % 2 === 0);
+            } else if (row === 2) {
+              drawWisteria(cx, cy, CW, CH, rng, lilacPal);
+            } else if (row === 3) {
+              if (col % 2 === 0) drawPinkSpray(cx, cy, CW, CH, rng, false);
+              else drawWisteria(cx, cy, CW, CH, rng, violetPal);
+            } else if (row === 4) {
+              drawMixedSpray(cx, cy, CW, CH, rng);
+            } else if (row === 5) {
+              if (col === 7) {
+                drawWarmSparkle(cx, cy, CW, CH);
+              } else {
+                drawVineLeaves(cx, cy, CW, CH, rng, leafTints[col % leafTints.length]);
+              }
+            } else if (row === 6) {
+              if (col % 2 === 0) drawPinkSpray(cx, cy, CW, CH, rng, false);
+              else drawWisteria(cx, cy, CW, CH, rng, lilacPal);
+            }
+
+            ctx.restore();
+          }
+        }
+
+        const canvasB = document.createElement('canvas');
+        canvasB.width = W;
+        canvasB.height = H;
+        const ctxB = canvasB.getContext('2d');
+        ctxB.fillStyle = '#000000';
+        ctxB.fillRect(0, 0, W, H);
+
+        for (let row = 0; row < ROWS; row++) {
+          for (let col = 0; col < COLS; col++) {
+            const cx = col * CW;
+            const cy = row * CH;
+            ctxB.save();
+            ctxB.translate(cx + CW, cy);
+            ctxB.scale(-1, 1);
+            ctxB.drawImage(canvasA, cx, cy, CW, CH, 0, 0, CW, CH);
+            ctxB.restore();
+          }
+        }
+
+        return { canvasA, canvasB };
+      }
+
+      // =========================================================================
+      // 5. 100x129 RGB TERRAIN MAP & ARCHING CANOPY POINT CLOUD
+      // =========================================================================
+      const LOOP_LEN = 120.0;
+
+      function generateCanopyGeometry() {
+        const TW = 100;
+        const TH = 129;
+        const terrain = new Uint8Array(TW * TH * 3);
+
+        for (let ty = 0; ty < TH; ty++) {
+          for (let tx = 0; tx < TW; tx++) {
+            const idx = (ty * TW + tx) * 3;
+            const u = tx / (TW - 1);
+            const v = ty / (TH - 1);
+            const n1 = fbm2D(u * 6.5, v * 8.0);
+            const n2 = fbm2D(u * 11.0 + 17.3, v * 13.0 + 5.1);
+
+            let r = 30, g = 20, b = 36;
+            if (n1 > 0.58 && n2 > 0.54) {
+              r = 216; g = 176; b = 88;
+            } else if (n1 > 0.36) {
+              r = 210; g = 190; b = 201;
+            } else if (n2 > 0.45) {
+              r = 152; g = 190; b = 190;
+            }
+            terrain[idx] = r;
+            terrain[idx + 1] = g;
+            terrain[idx + 2] = b;
+          }
+        }
+
+        const POINT_COUNT = 21500;
+        const rng = mulberry32(42071);
+
+        const pos = new Float32Array(POINT_COUNT * 3);
+        const disp = new Float32Array(POINT_COUNT * 3);
+        const meta = new Float32Array(POINT_COUNT * 4);
+        const noiseAttr = new Float32Array(POINT_COUNT);
+
+        for (let i = 0; i < POINT_COUNT; i++) {
+          const z = rng() * LOOP_LEN;
+          const uCoord = rng();
+          const vCoord = z / LOOP_LEN;
+
+          const tx = Math.min(TW - 1, Math.floor(uCoord * TW));
+          const ty = Math.min(TH - 1, Math.floor(vCoord * TH));
+          const tidx = (ty * TW + tx) * 3;
+          const tr = terrain[tidx];
+          const tg = terrain[tidx + 1];
+          const tb = terrain[tidx + 2];
+
+          let pool = 1;
+          if (tr === 216 && tg === 176 && tb === 88) pool = 0;
+          else if (tr === 210 && tg === 190 && tb === 201) pool = 1;
+          else if (tr === 152 && tg === 190 && tb === 190) pool = 2;
+          else pool = 3;
+
+          const archRoll = rng();
+          let x, y;
+          let isFloor = 0;
+          let isLeaf = 0;
+
+          if (archRoll < 0.44) {
+            x = (rng() - 0.5) * 30.0;
+            const centerClear = Math.exp(-(x * x) / 38.0);
+            y = -3.8 - centerClear * 1.45 - rng() * 3.8;
+            isFloor = rng() < 0.45 ? 1 : 0;
+            isLeaf = (!isFloor && (pool === 3 || rng() < 0.46)) ? 1 : 0;
+          } else {
+            const side = rng() < 0.5 ? -1 : 1;
+            const tWall = Math.pow(rng(), 0.78);
+            x = side * (4.8 + tWall * 14.5 + (rng() - 0.5) * 2.2);
+            y = -4.6 + tWall * 11.2 + (rng() - 0.5) * 3.4;
+            isFloor = 0;
+            isLeaf = (pool === 3 || rng() < 0.48) ? 1 : 0;
+          }
+
+          if (pool === 3) pool = 1;
+
+          const undul = Math.sin(z * 0.1047) * 0.85;
+          x += undul;
+
+          pos[i * 3] = x;
+          pos[i * 3 + 1] = y;
+          pos[i * 3 + 2] = z;
+
+          const ang = rng() * Math.PI * 2;
+          const rad = 0.25 + rng() * 0.75;
+          disp[i * 3] = Math.cos(ang) * rad * 100.0 * 1.334 * (0.47 + rng() * 0.53);
+          disp[i * 3 + 1] = Math.sin(ang) * rad * 65.0 * 1.334 * (0.47 + rng() * 0.53);
+          disp[i * 3 + 2] = (rng() - 0.5) * 55.0;
+
+          meta[i * 4] = pool;
+          meta[i * 4 + 1] = isLeaf;
+          meta[i * 4 + 2] = isFloor;
+          meta[i * 4 + 3] = rng();
+
+          noiseAttr[i] = fbm2D(x * 0.14 + 3.1, z * 0.14 + 7.7);
+        }
+
+        return { count: POINT_COUNT, pos, disp, meta, noiseAttr };
+      }
+
+      // =========================================================================
+      // 6. MINIMAL 3D MATRIX MATH
+      // =========================================================================
+      function mat4Perspective(out, fovyRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovyRad * 0.5);
+        const nf = 1.0 / (near - far);
+        out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
+        out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
+        out[8] = 0; out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+        out[12] = 0; out[13] = 0; out[14] = 2 * far * near * nf; out[15] = 0;
+        return out;
+      }
+
+      function mat4LookAt(out, eye, target, up) {
+        let zx = eye[0] - target[0];
+        let zy = eye[1] - target[1];
+        let zz = eye[2] - target[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+
+        out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+        out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+        out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+        out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+        out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+        out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+        out[15] = 1;
+        return out;
+      }
+
+      // =========================================================================
+      // 7. WEBGL ENGINE & MULTI-PASS FBO POST-PROCESSING
+      // =========================================================================
+      function initWebGLCanopy() {
+        const container = document.querySelector('#valley .js-canvas-container');
+        const canvas = document.createElement('canvas');
+        container.appendChild(canvas);
+
+        const gl = canvas.getContext('webgl', {
+          antialias: false,
+          alpha: false,
+          depth: false,
+          powerPreference: 'high-performance'
+        });
+
+        if (!gl) {
+          return { render: function () {}, resize: function () {} };
+        }
+
+        function compileShader(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(sh));
+          }
+          return sh;
+        }
+
+        function createProgram(vsSrc, fsSrc) {
+          const prog = gl.createProgram();
+          gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+          gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(prog));
+          }
+          return prog;
+        }
+
+        const canopyVS = `
+          precision highp float;
+          attribute vec3 aPos;
+          attribute vec3 aDispersal;
+          attribute vec4 aMeta;
+          attribute float aNoise;
+
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform vec3 uCamPos;
+          uniform float uLoopLen;
+          uniform float uTime;
+          uniform float uViewportH;
+          uniform float uDpr;
+          uniform float uIntroGrow;
+
+          uniform float uFlowerBaseScale;
+          uniform float uLeavesBaseScale;
+          uniform float uFlowerBloomDistance;
+          uniform float uLeafGrowDistance;
+          uniform float uNegativeSpaceDeepness;
+          uniform vec2 uTerrainOffset;
+          uniform float uCamNear;
+          uniform float uCamFar;
+
+          uniform vec2 uMouse;
+          uniform float uRepulsionStrength;
+          uniform float uInteractionPositionOffset;
+          uniform float uHoverProgress;
+
+          varying vec4 vMeta;
+          varying float vNoise;
+          varying float vGrowAnim;
+          varying float vFog;
+          varying float vHover;
+          varying float vWorldY;
+          varying float vDisperse;
+
+          void main() {
+            vMeta = aMeta;
+            vNoise = aNoise;
+            float isLeaf = aMeta.y;
+            float seed = aMeta.w;
+
+            vec3 wp = aPos;
+            wp.xy += uTerrainOffset;
+            float relZ = mod(wp.z - uCamPos.z + uLoopLen * 0.88, uLoopLen) - uLoopLen * 0.88;
+            wp.z = uCamPos.z + relZ;
+
+            wp.x += sin(uTime * 0.35 + seed * 6.2831) * 0.14;
+            wp.y += cos(uTime * 0.28 + seed * 6.2831) * 0.10;
+            vWorldY = wp.y;
+
+            float p = clamp(uHoverProgress, 0.0, 1.0);
+            float sp = p * p * (3.0 - 2.0 * p);
+            vDisperse = sp;
+            wp += aDispersal * sp * 0.42;
+
+            vec4 mvPos = uView * vec4(wp, 1.0);
+            float dist = max(0.5, -mvPos.z);
+
+            float growDist = mix(uFlowerBloomDistance, uLeafGrowDistance, isLeaf);
+            float growAnim = clamp(1.0 - (dist - 8.0) / growDist, 0.18, 1.0) * uIntroGrow;
+            vGrowAnim = growAnim;
+
+            vFog = clamp((dist - uCamNear) / (uCamFar - uCamNear), 0.0, 1.0);
+
+            vec4 clipPos = uProj * mvPos;
+            vec2 ndc = clipPos.xy / max(0.0001, clipPos.w);
+            vec2 screenUV = ndc * 0.5 + 0.5;
+
+            vec2 toPoint = screenUV - uMouse;
+            float dMouse = length(toPoint);
+            float hover = smoothstep(uInteractionPositionOffset, 0.0, dMouse) * (1.0 - sp);
+            vHover = hover;
+
+            vec2 pushDir = normalize(toPoint + vec2(0.0001));
+            clipPos.xy += pushDir * hover * uRepulsionStrength * 0.24 * clipPos.w;
+
+            float baseScale = mix(uFlowerBaseScale, uLeavesBaseScale, isLeaf);
+            float rawSize = (baseScale / dist) * (uViewportH / 900.0) * 0.27 * (0.62 + seed * 0.65) * growAnim;
+
+            float orbSize = (10.0 + seed * 24.0) * uDpr * (uViewportH / 900.0);
+            float finalSize = mix(rawSize * uDpr, orbSize, sp);
+
+            if (mvPos.z > -1.2 || (isLeaf > 0.5 && sp > 0.92)) {
+              finalSize = 0.0;
+            }
+
+            float nearFade = smoothstep(1.2, 4.5, dist);
+            gl_PointSize = clamp(finalSize * nearFade, 0.0, 175.0 * uDpr);
+            gl_Position = clipPos;
+          }
+        `;
+
+        const canopyFS = `
+          precision highp float;
+          uniform sampler2D uSheetA;
+          uniform sampler2D uSheetB;
+          uniform float uTime;
+          uniform float uSpriteSheetMix;
+          uniform float uSigmoidSteepness;
+          uniform float uBrightnessOnTouch;
+
+          varying vec4 vMeta;
+          varying float vNoise;
+          varying float vGrowAnim;
+          varying float vFog;
+          varying float vHover;
+          varying float vWorldY;
+          varying float vDisperse;
+
+          void main() {
+            float pool = vMeta.x;
+            float isLeaf = vMeta.y;
+            float isFloor = vMeta.z;
+            float seed = vMeta.w;
+
+            vec2 pc = gl_PointCoord - 0.5;
+            float r2 = dot(pc, pc);
+            if (r2 > 0.25) discard;
+
+            float spinMask = max(floor(isLeaf + 0.5), isFloor);
+            float baseAngle = (seed * 6.2831853 * 2.0 - 6.2831853) * spinMask;
+            float sway = sin(seed * 6.2831853 + uTime * (0.45 + seed * 0.65)) * 0.22;
+            float angle = baseAngle * vGrowAnim + sway;
+
+            float ca = cos(angle);
+            float sa = sin(angle);
+            vec2 rotUV = vec2(pc.x * ca - pc.y * sa, pc.x * sa + pc.y * ca) + 0.5;
+            if (rotUV.x < 0.02 || rotUV.x > 0.98 || rotUV.y < 0.02 || rotUV.y > 0.98) {
+              if (vDisperse < 0.05) discard;
+            }
+
+            float row = 2.0;
+            if (isLeaf > 0.5) {
+              row = 5.0;
+            } else if (isFloor > 0.5) {
+              row = 6.0;
+            } else if (pool < 0.5) {
+              row = seed < 0.5 ? 0.0 : 1.0;
+            } else if (pool < 1.5) {
+              row = 2.0;
+            } else {
+              row = seed < 0.5 ? 3.0 : 4.0;
+            }
+
+            float colIdx = isLeaf > 0.5
+              ? clamp(ceil(seed * 8.0) - 1.0, 0.0, 7.0)
+              : clamp(ceil(vNoise * 8.0) - 1.0, 0.0, 7.0);
+
+            vec2 cellUV = vec2((colIdx + clamp(rotUV.x, 0.01, 0.99)) / 8.0, (row + clamp(rotUV.y, 0.01, 0.99)) / 7.0);
+
+            float sheetMix = 1.0 / (1.0 + exp(-uSigmoidSteepness * (seed - uSpriteSheetMix)));
+            vec3 texA = texture2D(uSheetA, cellUV).rgb;
+            vec3 texB = texture2D(uSheetB, cellUV).rgb;
+            vec3 rgb = mix(texA, texB, sheetMix);
+
+            float maxC = max(rgb.r, max(rgb.g, rgb.b));
+            float spriteAlpha = clamp((maxC - 14.0 / 255.0) / (46.0 / 255.0), 0.0, 1.0);
+            rgb = rgb / max(spriteAlpha, 0.25);
+
+            vec4 leafTint = mix(vec4(1.0), vec4(0.92, 0.78, 0.98, 1.0) * 1.5, clamp(vWorldY, 0.0, 2.0) * 0.5);
+            rgb *= mix(vec3(1.0), leafTint.rgb, isLeaf);
+
+            rgb *= 1.0 + (1.0 - isLeaf) * uBrightnessOnTouch * vHover * 10.0;
+
+            vec3 orbCol = pool < 0.5
+              ? vec3(1.0, 0.82, 0.62)
+              : (pool < 1.5 ? vec3(0.76, 0.60, 0.98) : vec3(1.0, 0.56, 0.75));
+            float orbAlpha = exp(-r2 * 16.0) * (1.0 - isLeaf);
+
+            vec3 finalRGB = mix(rgb, orbCol * 1.45, vDisperse);
+            float finalAlpha = mix(spriteAlpha * (isLeaf > 0.5 ? 0.78 : 0.94), orbAlpha * 0.95, vDisperse);
+
+            float fogKeep = 1.0 - smoothstep(0.0, 1.0, vFog);
+            finalRGB *= mix(fogKeep, 1.0, vDisperse * 0.65);
+            finalAlpha *= mix(fogKeep, 1.0 - isLeaf, vDisperse);
+
+            if (finalAlpha < 0.015) discard;
+            gl_FragColor = vec4(finalRGB, finalAlpha);
+          }
+        `;
+
+        const quadVS = `
+          attribute vec2 aPos;
+          varying vec2 vUv;
+          void main() {
+            vUv = aPos * 0.5 + 0.5;
+            gl_Position = vec4(aPos, 0.0, 1.0);
+          }
+        `;
+
+        const brightFS = `
+          precision mediump float;
+          uniform sampler2D uTex;
+          uniform float uThreshold;
+          varying vec2 vUv;
+          void main() {
+            vec3 c = texture2D(uTex, vUv).rgb;
+            float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            float soft = smoothstep(uThreshold, uThreshold + 0.25, lum);
+            gl_FragColor = vec4(c * soft, 1.0);
+          }
+        `;
+
+        const blurFS = `
+          precision mediump float;
+          uniform sampler2D uTex;
+          uniform vec2 uDir;
+          varying vec2 vUv;
+          void main() {
+            vec3 sum = texture2D(uTex, vUv).rgb * 0.227027;
+            sum += texture2D(uTex, vUv + uDir * 1.384615).rgb * 0.316216;
+            sum += texture2D(uTex, vUv - uDir * 1.384615).rgb * 0.316216;
+            sum += texture2D(uTex, vUv + uDir * 3.230769).rgb * 0.070270;
+            sum += texture2D(uTex, vUv - uDir * 3.230769).rgb * 0.070270;
+            gl_FragColor = vec4(sum, 1.0);
+          }
+        `;
+
+        const compositeFS = `
+          precision highp float;
+          uniform sampler2D uScene;
+          uniform sampler2D uBloom;
+          uniform float uTime;
+          uniform float uSplitIntensity;
+          uniform float uVignetteShrink;
+          uniform vec2 uResolution;
+          varying vec2 vUv;
+
+          float hash12(vec2 p) {
+            vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+            p3 += dot(p3, p3.yzx + 33.33);
+            return fract((p3.x + p3.y) * p3.z);
+          }
+
+          void main() {
+            vec2 centered = vUv - 0.5;
+            float dist = length(centered);
+
+            vec2 offset = centered * dist * 0.011 * uSplitIntensity;
+            float r = texture2D(uScene, vUv + offset).r;
+            float g = texture2D(uScene, vUv).g;
+            float b = texture2D(uScene, vUv - offset).b;
+            vec3 col = vec3(r, g, b);
+
+            vec3 bloom = texture2D(uBloom, vUv).rgb;
+            col += bloom * 0.5;
+
+            float topMask = smoothstep(0.75, 0.0, vUv.y);
+            float ray1 = pow(max(0.0, sin((vUv.x * 3.6 + vUv.y * 1.4) * 3.14 + uTime * 0.14)), 6.0);
+            float ray2 = pow(max(0.0, sin((vUv.x * 5.2 - vUv.y * 1.1) * 3.14 - uTime * 0.11 + 1.7)), 8.0);
+            float ray3 = pow(max(0.0, sin((vUv.x * 2.4 + vUv.y * 0.8) * 3.14 + uTime * 0.08 + 3.1)), 5.0);
+            vec3 godRays = (ray1 * vec3(0.75, 0.58, 0.95) + ray2 * vec3(1.0, 0.76, 0.62) + ray3 * vec3(0.88, 0.68, 0.96)) * topMask * 0.032;
+            col += godRays;
+
+            vec2 dustGrid = vUv * vec2(14.0, 9.0) + vec2(uTime * 0.04, -uTime * 0.03);
+            vec2 cell = floor(dustGrid);
+            vec2 f = fract(dustGrid) - 0.5;
+            float h = hash12(cell);
+            float dust = smoothstep(0.18, 0.0, length(f)) * (0.5 + 0.5 * sin(uTime * 1.3 + h * 6.2831)) * step(0.62, h);
+            col += vec3(1.0, 0.88, 0.78) * dust * 0.05;
+
+            col = max(col, vec3(0.035, 0.032, 0.042));
+            float vigRadius = mix(0.88, 0.44, uVignetteShrink);
+            float vig = smoothstep(vigRadius, 0.22, dist);
+            col *= mix(0.28, 1.0, vig);
+
+            float grain = (hash12(vUv * uResolution + fract(uTime) * 137.0) - 0.5) * 0.04;
+            col += grain;
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+
+        const canopyProg = createProgram(canopyVS, canopyFS);
+        const brightProg = createProgram(quadVS, brightFS);
+        const blurProg = createProgram(quadVS, blurFS);
+        const compProg = createProgram(quadVS, compositeFS);
+
+        const atlases = generateSpriteAtlases();
+        function createAtlasTexture(srcCanvas) {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return tex;
+        }
+        const texSheetA = createAtlasTexture(atlases.canvasA);
+        const texSheetB = createAtlasTexture(atlases.canvasB);
+
+        const geo = generateCanopyGeometry();
+        function makeBuffer(data) {
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+          return buf;
+        }
+        const bufPos = makeBuffer(geo.pos);
+        const bufDisp = makeBuffer(geo.disp);
+        const bufMeta = makeBuffer(geo.meta);
+        const bufNoise = makeBuffer(geo.noiseAttr);
+        const quadBuf = makeBuffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+
+        function createFBO(w, h) {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          const fbo = gl.createFramebuffer();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          return { fbo, tex, w, h };
+        }
+
+        let fboScene = null;
+        let fboBloomA = null;
+        let fboBloomB = null;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+          const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+          canvas.width = w;
+          canvas.height = h;
+          fboScene = createFBO(w, h);
+          const bw = Math.max(1, Math.floor(w * 0.5));
+          const bh = Math.max(1, Math.floor(h * 0.5));
+          fboBloomA = createFBO(bw, bh);
+          fboBloomB = createFBO(bw, bh);
+        }
+        resize();
+
+        const projMat = new Float32Array(16);
+        const viewMat = new Float32Array(16);
+
+        const cLoc = {
+          aPos: gl.getAttribLocation(canopyProg, 'aPos'),
+          aDisp: gl.getAttribLocation(canopyProg, 'aDispersal'),
+          aMeta: gl.getAttribLocation(canopyProg, 'aMeta'),
+          aNoise: gl.getAttribLocation(canopyProg, 'aNoise'),
+          uProj: gl.getUniformLocation(canopyProg, 'uProj'),
+          uView: gl.getUniformLocation(canopyProg, 'uView'),
+          uCamPos: gl.getUniformLocation(canopyProg, 'uCamPos'),
+          uLoopLen: gl.getUniformLocation(canopyProg, 'uLoopLen'),
+          uTime: gl.getUniformLocation(canopyProg, 'uTime'),
+          uViewportH: gl.getUniformLocation(canopyProg, 'uViewportH'),
+          uDpr: gl.getUniformLocation(canopyProg, 'uDpr'),
+          uIntroGrow: gl.getUniformLocation(canopyProg, 'uIntroGrow'),
+          uFlowerBaseScale: gl.getUniformLocation(canopyProg, 'uFlowerBaseScale'),
+          uLeavesBaseScale: gl.getUniformLocation(canopyProg, 'uLeavesBaseScale'),
+          uFlowerBloomDistance: gl.getUniformLocation(canopyProg, 'uFlowerBloomDistance'),
+          uLeafGrowDistance: gl.getUniformLocation(canopyProg, 'uLeafGrowDistance'),
+          uNegativeSpaceDeepness: gl.getUniformLocation(canopyProg, 'uNegativeSpaceDeepness'),
+          uTerrainOffset: gl.getUniformLocation(canopyProg, 'uTerrainOffset'),
+          uCamNear: gl.getUniformLocation(canopyProg, 'uCamNear'),
+          uCamFar: gl.getUniformLocation(canopyProg, 'uCamFar'),
+          uMouse: gl.getUniformLocation(canopyProg, 'uMouse'),
+          uRepulsionStrength: gl.getUniformLocation(canopyProg, 'uRepulsionStrength'),
+          uInteractionPositionOffset: gl.getUniformLocation(canopyProg, 'uInteractionPositionOffset'),
+          uHoverProgress: gl.getUniformLocation(canopyProg, 'uHoverProgress'),
+          uSheetA: gl.getUniformLocation(canopyProg, 'uSheetA'),
+          uSheetB: gl.getUniformLocation(canopyProg, 'uSheetB'),
+          uSpriteSheetMix: gl.getUniformLocation(canopyProg, 'uSpriteSheetMix'),
+          uSigmoidSteepness: gl.getUniformLocation(canopyProg, 'uSigmoidSteepness'),
+          uBrightnessOnTouch: gl.getUniformLocation(canopyProg, 'uBrightnessOnTouch')
+        };
+
+        function drawQuad(prog) {
+          const loc = gl.getAttribLocation(prog, 'aPos');
+          gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        function render(timeSec) {
+          const w = canvas.width;
+          const h = canvas.height;
+          const aspect = w / h;
+
+          const introEase = 1.0 - Math.pow(1.0 - Math.min(1.0, state.introTime / 1.4), 3.0);
+          const camZ = -state.cameraProgress * LOOP_LEN;
+          const splineX = Math.sin(camZ * 0.052) * 1.15;
+          const splineY = 0.25 + Math.cos(camZ * 0.041) * 0.32;
+          const breathPitch = Math.sin(timeSec * 0.42) * 0.045 + (1.0 - introEase) * -0.26;
+
+          const eye = [splineX, splineY, camZ];
+          const target = [
+            splineX + Math.sin((camZ - 12.0) * 0.052) * 0.35,
+            splineY + Math.sin(breathPitch) * 12.0,
+            camZ - 12.0
+          ];
+
+          const fovDeg = 27.0 * (1.0 + state.buttonHoverProgress * 1.2);
+          mat4Perspective(projMat, (fovDeg * Math.PI) / 180.0, aspect, 1.0, 77.0);
+          mat4LookAt(viewMat, eye, target, [0, 1, 0]);
+
+          // PASS 1: Scene
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fbo);
+          gl.viewport(0, 0, w, h);
+          gl.clearColor(0.03, 0.025, 0.04, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+          gl.useProgram(canopyProg);
+          gl.uniformMatrix4fv(cLoc.uProj, false, projMat);
+          gl.uniformMatrix4fv(cLoc.uView, false, viewMat);
+          gl.uniform3fv(cLoc.uCamPos, eye);
+          gl.uniform1f(cLoc.uLoopLen, LOOP_LEN);
+          gl.uniform1f(cLoc.uTime, timeSec);
+          gl.uniform1f(cLoc.uViewportH, state.height);
+          gl.uniform1f(cLoc.uDpr, dpr);
+          gl.uniform1f(cLoc.uIntroGrow, 0.35 + introEase * 0.65);
+
+          gl.uniform1f(cLoc.uFlowerBaseScale, 3853.0);
+          gl.uniform1f(cLoc.uLeavesBaseScale, 2500.0);
+          gl.uniform1f(cLoc.uFlowerBloomDistance, 24.0);
+          gl.uniform1f(cLoc.uLeafGrowDistance, 55.0);
+          gl.uniform1f(cLoc.uNegativeSpaceDeepness, 0.184);
+          gl.uniform2f(cLoc.uTerrainOffset, 1.0, 0.33);
+          gl.uniform1f(cLoc.uCamNear, 10.0);
+          gl.uniform1f(cLoc.uCamFar, 77.0);
+
+          gl.uniform2f(cLoc.uMouse, state.animMouseX, state.animMouseY);
+          gl.uniform1f(cLoc.uRepulsionStrength, 0.5);
+          gl.uniform1f(cLoc.uInteractionPositionOffset, 0.32);
+          gl.uniform1f(cLoc.uHoverProgress, state.buttonHoverProgress);
+          gl.uniform1f(cLoc.uSpriteSheetMix, 0.5);
+          gl.uniform1f(cLoc.uSigmoidSteepness, 15.0);
+          gl.uniform1f(cLoc.uBrightnessOnTouch, 0.5);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, texSheetA);
+          gl.uniform1i(cLoc.uSheetA, 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, texSheetB);
+          gl.uniform1i(cLoc.uSheetB, 1);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufPos);
+          gl.enableVertexAttribArray(cLoc.aPos);
+          gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufDisp);
+          gl.enableVertexAttribArray(cLoc.aDisp);
+          gl.vertexAttribPointer(cLoc.aDisp, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufMeta);
+          gl.enableVertexAttribArray(cLoc.aMeta);
+          gl.vertexAttribPointer(cLoc.aMeta, 4, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufNoise);
+          gl.enableVertexAttribArray(cLoc.aNoise);
+          gl.vertexAttribPointer(cLoc.aNoise, 1, gl.FLOAT, false, 0, 0);
+
+          gl.drawArrays(gl.POINTS, 0, geo.count);
+          gl.disable(gl.BLEND);
+
+          // PASS 2: Bright Extract
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA.fbo);
+          gl.viewport(0, 0, fboBloomA.w, fboBloomA.h);
+          gl.useProgram(brightProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+          gl.uniform1i(gl.getUniformLocation(brightProg, 'uTex'), 0);
+          gl.uniform1f(gl.getUniformLocation(brightProg, 'uThreshold'), 0.4);
+          drawQuad(brightProg);
+
+          // PASS 3: Separable Gaussian Blur
+          gl.useProgram(blurProg);
+          gl.uniform1i(gl.getUniformLocation(blurProg, 'uTex'), 0);
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB.fbo);
+          gl.bindTexture(gl.TEXTURE_2D, fboBloomA.tex);
+          gl.uniform2f(gl.getUniformLocation(blurProg, 'uDir'), 1.8 / fboBloomA.w, 0.0);
+          drawQuad(blurProg);
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA.fbo);
+          gl.bindTexture(gl.TEXTURE_2D, fboBloomB.tex);
+          gl.uniform2f(gl.getUniformLocation(blurProg, 'uDir'), 0.0, 1.8 / fboBloomA.h);
+          drawQuad(blurProg);
+
+          // PASS 4: Composite
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, w, h);
+          gl.useProgram(compProg);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+          gl.uniform1i(gl.getUniformLocation(compProg, 'uScene'), 0);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, fboBloomA.tex);
+          gl.uniform1i(gl.getUniformLocation(compProg, 'uBloom'), 1);
+
+          const splitIntensity = Math.min(1.0, Math.max(0.4, 1.0 - (1.0 - (state.width - 768) / 672) * 0.6));
+          const vigShrink = Math.min(0.5, Math.abs(state.velocity) * 0.05);
+
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uTime'), timeSec);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uSplitIntensity'), splitIntensity);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uVignetteShrink'), vigShrink);
+          gl.uniform2f(gl.getUniformLocation(compProg, 'uResolution'), w, h);
+
+          drawQuad(compProg);
+        }
+
+        return { render, resize };
+      }
+
+      // =========================================================================
+      // 8. FALLING PETALS 2D CANVAS (#petals)
+      // =========================================================================
+      function initPetals() {
+        const canvas = document.getElementById('petals');
+        const ctx = canvas.getContext('2d');
+        const uiEl = document.getElementById('ui');
+
+        const COLORS = [
+          ['#c93a7c', '#ffc2de'],
+          ['#d8466e', '#ffd0d9'],
+          ['#7c4ad0', '#e0cbff'],
+          ['#e2804a', '#ffdcb4'],
+          ['#b0378f', '#ffb3e0']
+        ];
+        const BLURS = [0, 1.5, 4, 8];
+
+        const sprites = COLORS.map(function (pair) {
+          return BLURS.map(function (blurPx) {
+            const c = document.createElement('canvas');
+            c.width = 104;
+            c.height = 104;
+            const g = c.getContext('2d');
+            g.save();
+            g.translate(52, 52);
+            if (blurPx > 0 && 'filter' in g) {
+              g.filter = 'blur(' + blurPx + 'px)';
+            }
+            const s = 60;
+            const grad = g.createLinearGradient(0, -s * 0.48, 0, s * 0.48);
+            grad.addColorStop(0, pair[1]);
+            grad.addColorStop(1, pair[0]);
+            g.fillStyle = grad;
+
+            g.beginPath();
+            g.moveTo(0, s * 0.46);
+            g.bezierCurveTo(s * 0.44, s * 0.2, s * 0.38, -s * 0.34, s * 0.04, -s * 0.44);
+            g.lineTo(0, -s * 0.38);
+            g.lineTo(-s * 0.04, -s * 0.44);
+            g.bezierCurveTo(-s * 0.38, -s * 0.34, -s * 0.44, s * 0.2, 0, s * 0.46);
+            g.closePath();
+            g.fill();
+            g.restore();
+            return c;
+          });
+        });
+
+        let petals = [];
+        let layerAlpha = 0;
+        let gust = 0;
+        let pmx = 0.5;
+        let pmy = 0.5;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function createPetal(randomY) {
+          const z = Math.random();
+          const blurIdx = z > 0.88 ? 3 : (z > 0.72 ? 2 : (z < 0.12 ? 1 : 0));
+          return {
+            x: Math.random() * state.width,
+            y: randomY ? Math.random() * state.height : -(60 + Math.random() * 270),
+            vx: 0,
+            vy: 0,
+            z: z,
+            size: 9 + z * z * 44,
+            fallSpeed: 18 + z * 46 + Math.random() * 10,
+            swayAmp: 14 + Math.random() * 30,
+            swayFreq: 0.5 + Math.random() * 0.9,
+            swayPhase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 1.6,
+            flip: Math.random() * Math.PI * 2,
+            flipSpeed: 1.2 + Math.random() * 2.2,
+            colorIdx: Math.floor(Math.random() * COLORS.length),
+            blurIdx: blurIdx
+          };
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+          canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+          const targetCount = Math.round(Math.min(80, Math.max(30, (window.innerWidth * window.innerHeight) / 18000)));
+          if (petals.length < targetCount) {
+            while (petals.length < targetCount) petals.push(createPetal(true));
+          } else if (petals.length > targetCount) {
+            petals.length = targetCount;
+          }
+        }
+        resize();
+
+        function updateAndDraw(dt, timeSec) {
+          if (uiEl.classList.contains('on')) {
+            layerAlpha = Math.min(1, layerAlpha + dt * 1.2);
+          }
+          if (layerAlpha <= 0.001) return;
+
+          const rawX = state.mouseX;
+          const rawY = 1.0 - state.mouseY;
+          pmx += (rawX - pmx) * Math.min(1, dt * 3.0);
+          pmy += (rawY - pmy) * Math.min(1, dt * 3.0);
+
+          const gustTarget = state.buttonHover ? 1 : 0;
+          gust += (gustTarget - gust) * Math.min(1, dt * 2.5);
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, state.width, state.height);
+
+          const cx = state.width * 0.5;
+          const cy = state.height * 0.5;
+
+          for (let i = 0; i < petals.length; i++) {
+            const p = petals[i];
+            const fallMult = 1.0 + gust * 0.6;
+
+            if (gust > 0.01) {
+              const dx = p.x - cx;
+              const dy = p.y - cy;
+              const d = Math.hypot(dx, dy) || 1;
+              const pushX = (dx / d) * 260 * (0.35 + p.z * 0.85) * gust;
+              const pushY = (dy / d) * 160 * (0.35 + p.z * 0.85) * gust;
+              p.vx += (pushX - p.vx) * Math.min(1, dt * 3.0);
+              p.vy += (pushY - p.vy) * Math.min(1, dt * 3.0);
+            } else {
+              p.vx *= Math.pow(0.12, dt);
+              p.vy *= Math.pow(0.12, dt);
+            }
+
+            p.x += p.vx * dt;
+            p.y += (p.fallSpeed * fallMult + p.vy) * dt;
+            p.rot += p.spin * dt;
+            p.flip += p.flipSpeed * dt;
+
+            if (p.y > state.height + 90 || p.x < -120 || p.x > state.width + 120) {
+              p.x = Math.random() * state.width;
+              p.y = -(60 + Math.random() * 270);
+              p.vx = 0;
+              p.vy = 0;
+            }
+
+            const swayX = Math.sin(timeSec * p.swayFreq + p.swayPhase) * p.swayAmp;
+            const paraX = -(pmx - 0.5) * 60 * (0.2 + p.z);
+            const paraY = -(pmy - 0.5) * 34 * (0.2 + p.z);
+
+            const cosF = Math.abs(Math.cos(p.flip));
+            const scaleX = 0.25 + 0.75 * cosF;
+            const alpha = (0.6 + p.z * 0.4) * (0.55 + 0.45 * cosF) * layerAlpha;
+
+            const drawSize = p.size * (104 / 60);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(p.x + swayX + paraX, p.y + paraY);
+            ctx.rotate(p.rot);
+            ctx.scale(scaleX, 1);
+            ctx.drawImage(sprites[p.colorIdx][p.blurIdx], -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+            ctx.restore();
+          }
+        }
+
+        return { updateAndDraw, resize };
+      }
+
+      // =========================================================================
+      // 9. CREDORA STUDIO OVERLAY DRAWER, ANALYZER & AI AGENT
+      // =========================================================================
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const drawerClose = document.getElementById('drawerClose');
+      const tabBtns = document.querySelectorAll('.drawer-tab');
+      const tabPanes = document.querySelectorAll('.tab-pane');
+
+      function switchTab(tabId) {
+        tabBtns.forEach(function (b) {
+          const on = b.getAttribute('data-tab') === tabId;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        tabPanes.forEach(function (p) {
+          p.classList.toggle('active', p.id === 'tab-' + tabId);
+        });
+      }
+
+      function openDrawer(tabId) {
+        switchTab(tabId || 'overview');
+        state.drawerOpen = true;
+        drawerBackdrop.classList.add('open');
+        drawerBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        state.drawerOpen = false;
+        drawerBackdrop.classList.remove('open');
+        drawerBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('[data-panel]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          openDrawer(el.getAttribute('data-panel'));
+        });
+      });
+
+      document.querySelector('.logo').addEventListener('click', function (e) {
+        e.preventDefault();
+        closeDrawer();
+      });
+
+      tabBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          switchTab(b.getAttribute('data-tab'));
+        });
+      });
+
+      drawerClose.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', function (e) {
+        if (e.target === drawerBackdrop) closeDrawer();
+      });
+
+      // --- Review Analyzer Heuristic & XAI ---
+      const SAMPLE_FAKE = 'Best product ever!! Five stars highly recommend! Amazing quality, fast shipping, best purchase I have ever made in my life!! Must buy, 10/10 would recommend to everyone!!';
+      const SAMPLE_REAL = 'Used these earbuds on my daily train commute for three weeks. Active noise cancelling handles engine rumble well and battery lasts roughly 6.5 hours, though the charging case hinge feels slightly loose.';
+
+      const reviewInput = document.getElementById('reviewInput');
+      const resScore = document.getElementById('resScore');
+      const resBadge = document.getElementById('resBadge');
+      const resClass = document.getElementById('resClass');
+      const resConf = document.getElementById('resConf');
+      const resSignal = document.getElementById('resSignal');
+      const resDetail = document.getElementById('resDetail');
+      const resXai = document.getElementById('resXai');
+
+      const SUSPICIOUS_PHRASES = [
+        'best product ever', 'highly recommend', 'five stars', 'must buy',
+        '10/10', 'amazing quality', 'fast shipping', 'best purchase',
+        'recommend to everyone', 'in my life', 'changed my life', 'perfect in every way'
+      ];
+      const GENUINE_CUES = [
+        'three weeks', 'commute', 'hours', 'though', 'slightly', 'hinge',
+        'months', 'battery', 'noise cancelling', 'however', 'compared to'
+      ];
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function analyzeReview() {
+        const text = (reviewInput.value || '').trim();
+        if (!text) return;
+        const lower = text.toLowerCase();
+
+        let score = 84;
+        let flagHits = 0;
+        let genuineHits = 0;
+
+        SUSPICIOUS_PHRASES.forEach(function (p) {
+          if (lower.indexOf(p) !== -1) {
+            flagHits++;
+            score -= 13;
+          }
+        });
+
+        GENUINE_CUES.forEach(function (c) {
+          if (lower.indexOf(c) !== -1) {
+            genuineHits++;
+            score += 4;
+          }
+        });
+
+        const exclCount = (text.match(/!/g) || []).length;
+        if (exclCount >= 3) score -= Math.min(22, exclCount * 4);
+        if (text.length < 45) score -= 12;
+
+        score = Math.max(8, Math.min(98, Math.round(score)));
+
+        let riskLabel = 'Very Low Risk';
+        let riskColor = '#10B981';
+        let riskBg = 'rgba(16, 185, 129, 0.16)';
+        if (score < 40) {
+          riskLabel = 'Critical Risk';
+          riskColor = '#EF4444';
+          riskBg = 'rgba(239, 68, 68, 0.18)';
+        } else if (score < 60) {
+          riskLabel = 'High Risk';
+          riskColor = '#F97316';
+          riskBg = 'rgba(249, 115, 22, 0.18)';
+        } else if (score < 75) {
+          riskLabel = 'Moderate Risk';
+          riskColor = '#F59E0B';
+          riskBg = 'rgba(245, 158, 11, 0.18)';
+        } else if (score < 90) {
+          riskLabel = 'Low Risk';
+          riskColor = '#10B981';
+          riskBg = 'rgba(16, 185, 129, 0.16)';
+        }
+
+        const isFake = score < 60;
+        const confidence = Math.min(97, Math.max(72, Math.round(70 + Math.abs(score - 55) * 0.65)));
+
+        resScore.textContent = score + ' / 100';
+        resBadge.textContent = riskLabel;
+        resBadge.style.color = riskColor;
+        resBadge.style.background = riskBg;
+        resBadge.style.border = '1px solid ' + riskColor;
+        resClass.textContent = isFake ? 'Computer-Generated' : 'Original / Genuine';
+        resConf.textContent = 'Confidence: ' + confidence + '%';
+        resSignal.textContent = isFake ? 'Promotional Superlatives' : 'Balanced Specifics';
+        resDetail.textContent = isFake
+          ? flagHits + ' template phrases & ' + exclCount + ' exclamation marks detected'
+          : genuineHits + ' experiential detail markers with nuanced sentiment';
+
+        let highlighted = escapeHtml(text);
+        SUSPICIOUS_PHRASES.forEach(function (p) {
+          const re = new RegExp('(' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+          highlighted = highlighted.replace(re, '<span class="xai-flag">$1</span>');
+        });
+        GENUINE_CUES.forEach(function (c) {
+          const re = new RegExp('(' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+          highlighted = highlighted.replace(re, '<span class="xai-good">$1</span>');
+        });
+
+        resXai.innerHTML = highlighted +
+          '<div style="margin-top:10px;font-size:12px;color:rgba(245,239,226,0.6)">' +
+          (isFake
+            ? 'XAI Rationale: High concentration of generic superlatives and repetitive promotional structure consistent with synthetic review templates.'
+            : 'XAI Rationale: Concrete usage duration, specific product attributes, and balanced pros/cons align with genuine buyer feedback.') +
+          '</div>';
+      }
+
+      document.getElementById('btnSampleFake').addEventListener('click', function () {
+        reviewInput.value = SAMPLE_FAKE;
+        analyzeReview();
+      });
+      document.getElementById('btnSampleReal').addEventListener('click', function () {
+        reviewInput.value = SAMPLE_REAL;
+        analyzeReview();
+      });
+      document.getElementById('btnAnalyze').addEventListener('click', analyzeReview);
+      analyzeReview();
+
+      // --- Credora AI Console ---
+      const agentConsole = document.getElementById('agentConsole');
+      const agentInput = document.getElementById('agentInput');
+      const agentResponses = {
+        'high-risk': '<strong>High-Risk Review Queue (280 Flagged / 1,000 Audited)</strong><br>Filtered by DistilBERT authenticity score &lt; 40 and burst-posting anomalies:<pre>[CRITICAL 18/100] RV-88412 — "Best product ever!! Five stars highly recommend!" (Cluster #4)\n[CRITICAL 24/100] RV-88419 — "Must buy, 10/10 amazing quality fast shipping!!" (Duplicate 96%)\n[HIGH     43/100] RV-88451 — "Changed my life perfect in every way" (14 posts in 2 hrs)</pre>',
+        'explain': '<strong>Explainable AI (XAI) Verdict — Review #RV-88412</strong><br>Flagged as <em>Computer-Generated (94% confidence)</em> due to three converging signals:<pre>• Lexical burst: 4 promotional superlatives in 27 words\n• Punctuation anomaly: 5 exclamation marks (3.8σ above category mean)\n• Reviewer graph: Account posted identical 5-star copy across 6 unrelated SKUs</pre>',
+        'recalc': '<strong>Adjusted Product Trust Score Recalculated</strong><br>Excluded 280 synthetic &amp; coordinated reviews from the 1,000-review dataset:<pre>Before Audit : 1,000 reviews | Avg Rating: 4.50 / 5.00 | Trust Score: —\nAfter Audit  :   720 reviews | Avg Rating: 4.31 / 5.00 | Trust Score: 72 / 100 (Moderate)</pre>',
+        'sentiment': '<strong>Genuine Buyer Sentiment Summary (720 Retained Reviews)</strong><br>Synthesized exclusively from verified-pattern genuine feedback:<pre>Positive (68%) : Reliable 6.5h battery life, crisp audio, comfortable fit\nNeutral  (19%) : Charging case bulkier than expected\nNegative (13%) : Occasional Bluetooth multipoint lag on desktop OS</pre>',
+        'report': '<strong>Credora Audit Report #CRD-2026-1042</strong><br>Ready for PDF/CSV export and Auditor sign-off:<pre>Entity        : AeroSound ANC Earbuds (Seller: ApexTech Direct)\nDataset       : 1,000 reviews (720 genuine, 280 excluded)\nAdjusted Star : 4.31 / 5.00 (down from 4.50)\nTrust Scores  : Product 72/100 (Moderate) | Seller 84/100 (Low Risk)\nAction        : Audit case opened for Fraud Analyst review</pre>'
+      };
+
+      document.querySelectorAll('.prompt-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const key = chip.getAttribute('data-prompt');
+          agentConsole.innerHTML = agentResponses[key] || agentResponses['report'];
+        });
+      });
+
+      document.getElementById('agentForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const q = (agentInput.value || '').trim();
+        if (!q) return;
+        const ql = q.toLowerCase();
+        if (ql.indexOf('high') !== -1 || ql.indexOf('risk') !== -1) {
+          agentConsole.innerHTML = agentResponses['high-risk'];
+        } else if (ql.indexOf('explain') !== -1 || ql.indexOf('why') !== -1) {
+          agentConsole.innerHTML = agentResponses['explain'];
+        } else if (ql.indexOf('recalc') !== -1 || ql.indexOf('rating') !== -1) {
+          agentConsole.innerHTML = agentResponses['recalc'];
+        } else if (ql.indexOf('sent') !== -1 || ql.indexOf('summ') !== -1) {
+          agentConsole.innerHTML = agentResponses['sentiment'];
+        } else {
+          agentConsole.innerHTML = '<strong>Credora AI Response for:</strong> "' + escapeHtml(q) + '"<br>' + agentResponses['report'];
+        }
+        agentInput.value = '';
+      });
+
+      // =========================================================================
+      // 10. VIRTUAL SCROLL, POINTER & #go HOVER DISPERSAL
+      // =========================================================================
+      window.addEventListener('pointermove', function (e) {
+        state.mouseX = e.pageX / Math.max(1, window.innerWidth);
+        state.mouseY = 1.0 - (e.pageY - window.scrollY) / Math.max(1, window.innerHeight);
+      }, { passive: true });
+
+      window.addEventListener('wheel', function (e) {
+        if (state.drawerOpen) return;
+        e.preventDefault();
+        state.scrollU -= e.deltaY * 1.0;
+      }, { passive: false });
+
+      let touchLastY = 0;
+      window.addEventListener('touchstart', function (e) {
+        if (state.drawerOpen) return;
+        if (e.touches.length > 0) {
+          touchLastY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', function (e) {
+        if (state.drawerOpen) return;
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          const cy = e.touches[0].clientY;
+          const dy = touchLastY - cy;
+          touchLastY = cy;
+          state.scrollU -= dy * 20.0;
+        }
+      }, { passive: false });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.drawerOpen) {
+          closeDrawer();
+          return;
+        }
+        if (state.drawerOpen) return;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+          e.preventDefault();
+          state.scrollU -= 120;
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          state.scrollU += 120;
+        }
+      });
+
+      const goBtn = document.getElementById('go');
+      function startHoverTransition() {
+        state.buttonHover = true;
+        state.autoScroll = false;
+        audioStore.setMuffled(true);
+      }
+      function stopHoverTransition() {
+        state.buttonHover = false;
+        state.autoScroll = true;
+        audioStore.setMuffled(false);
+      }
+      goBtn.addEventListener('pointerenter', startHoverTransition);
+      goBtn.addEventListener('pointerleave', stopHoverTransition);
+      goBtn.addEventListener('focus', startHoverTransition);
+      goBtn.addEventListener('blur', stopHoverTransition);
+
+      // =========================================================================
+      // 11. BOOTSTRAP, LOAD SEQUENCE & MAIN 60FPS LOOP
+      // =========================================================================
+      const canopy = initWebGLCanopy();
+      const petals = initPetals();
+
+      window.addEventListener('resize', function () {
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        state.scrollRange = Math.min(15 * Math.max(state.width, state.height), 20000);
+        canopy.resize();
+        petals.resize();
+      });
+
+      const loaderEl = document.getElementById('loader');
+      const uiEl = document.getElementById('ui');
+
+      setTimeout(function () {
+        state.ready = true;
+        loaderEl.classList.add('gone');
+        setTimeout(function () {
+          state.uiShown = true;
+          uiEl.classList.add('on');
+        }, 520);
+      }, 360);
+
+      let lastTs = performance.now();
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dtMs = Math.min(50, now - lastTs);
+        const dt = dtMs * 0.001;
+        lastTs = now;
+        const timeSec = now * 0.001;
+
+        if (state.ready) {
+          state.introTime += dt;
+        }
+
+        state.animMouseX += (state.mouseX - state.animMouseX) * Math.min(1, dt * 8.0);
+        state.animMouseY += (state.mouseY - state.animMouseY) * Math.min(1, dt * 8.0);
+
+        const autoTarget = state.autoScroll ? 1 : 0;
+        state.autoScrollEase += (autoTarget - state.autoScrollEase) * 0.25;
+        state.scrollU += -5.0 * state.autoScrollEase * Math.min(dtMs / 16.67, 10.0);
+
+        const targetProgress = -state.scrollU / state.scrollRange;
+        const prevProgress = state.cameraProgress;
+        state.cameraProgress += (targetProgress - state.cameraProgress) * 0.15;
+        const instVel = ((state.cameraProgress - prevProgress) * state.scrollRange) / Math.max(1, dtMs);
+        state.velocity += (instVel - state.velocity) * 0.2;
+
+        if (state.buttonHover) {
+          state.buttonHoverProgress += (1.0 - state.buttonHoverProgress) * Math.min(1, dt * 2.5);
+        } else {
+          state.buttonHoverProgress += (0.0 - state.buttonHoverProgress) * Math.min(1, dt * 3.0);
+        }
+
+        canopy.render(timeSec);
+        petals.updateAndDraw(dt, timeSec);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
