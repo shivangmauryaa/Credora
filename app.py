@@ -218,14 +218,18 @@ def sign_in_page(request: Request):
 
 @app.get("/")
 @app.get("/index.html", include_in_schema=False)
-def intro():
-    return FileResponse(ROOT / "index.html")
+def intro(request: Request):
+    if current_user(request):
+        return RedirectResponse("/dashboard", status_code=303, headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/home")
 @app.get("/home.html", include_in_schema=False)
-def home():
-    return FileResponse(ROOT / "home.html")
+def home(request: Request):
+    if current_user(request):
+        return RedirectResponse("/dashboard", status_code=303, headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "home.html", headers={"Cache-Control": "no-store"})
 
 
 @app.exception_handler(StarletteHTTPException)
