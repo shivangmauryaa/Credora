@@ -113,7 +113,7 @@ function starter(id){
 }
 function shortcuts(){return `<div class="d-short">${(db.data.length?['campaigns','impact','insights','brief','assistant']:['campaigns','assistant','lookup','studio','apiLab']).map(k=>link(k,pages[k][0],'text')).join('')}</div>`;}
 function afterRender(){
-  if(page==='dashboard')main.insertAdjacentHTML('beforeend',shortcuts());
+  if(page==='dashboard'&&!androidNav)main.insertAdjacentHTML('beforeend',shortcuts());
   if(page==='datasets'){
     for(const [i,row] of $$('.record',main).entries()){
       const item=datasets[i+1];
@@ -497,26 +497,46 @@ function showMatch(info,rows){
  byId('urlResult').innerHTML=split(productSummary(providerProduct?.title||rows[0].product||info.id,rows),head('Review source')+note(info.site+' · '+info.id)+note(providerProduct?'Connected review feed. Import these rows to save a copy.':'Matched against '+src().name+'. Only the uploaded rows are included.')+
  bar(providerProduct?'':button('feed','Refresh from provider','refresh'),button('paste','Paste a new batch','plus'))+head('Examples')+(providerProduct?rows.slice(0,3).map(r=>`<article class="d-quote">${cap(r.rating?r.rating+' ★':'Unrated','honey')}<p dir="auto">${esc(r.text)}</p>${sourceLink(r)}</article>`).join(''):samples(rows,3)));
 }
+function productReport(info,data){
+ const detail=[data.brand,data.price,data.rawRating!=null?data.rawRating+' ★':'',
+  data.totalReviews!=null?fmt(data.totalReviews)+' ratings':'',
+  data.sampledReviews!=null?fmt(data.sampledReviews)+' sampled':''].filter(Boolean).join(' · ');
+ const signals=(data.signals||[]).map(s=>[esc(s.name),esc(s.status==='pass'?'Pass':s.status==='warn'?'Watch':s.status==='flag'?'Flagged':'Info'),esc(s.detail||'')]);
+ const dist=(data.dist||[]).map(d=>[esc(Number(d.star)+' ★'),esc((Number(d.raw)||0)+'%')]);
+ const auth=data.breakdown?[['Authentic',(Number(data.breakdown.authentic)||0)+'%'],['Suspicious',(Number(data.breakdown.suspicious)||0)+'%']]:[];
+ return [
+  head(data.title||info.id)+note(detail||(info.site+' · '+info.id)),
+  metrics([['Trust score',data.trustScore==null?'—':data.trustScore+'/100'],['Grade',data.grade||'—'],
+   ['Ratings',data.totalReviews!=null?fmt(data.totalReviews):'—'],['Sampled',data.sampledReviews!=null?fmt(data.sampledReviews):'—']]),
+  data.verdictTitle?note(data.verdictTitle+(data.verdictDesc?' — '+data.verdictDesc:'')):'',
+  auth.length?head('Authenticity')+table(['Verdict','Share'],auth.map(r=>[esc(r[0]),esc(r[1])])):'',
+  dist.length?head('Rating distribution')+table(['Stars','Share'],dist):'',
+  signals.length?head('Signals')+table(['Signal','Status','Detail'],signals):'',
+  (data.pros&&data.pros.length)?head('Pros')+table(['Pros'],data.pros.map(p=>[esc(p)])):'',
+  (data.cons&&data.cons.length)?head('Cons')+table(['Cons'],data.cons.map(p=>[esc(p)])):'',
+  (data.samples&&data.samples.length)?head('Sample reviews')+data.samples.map(r=>`<article class="d-quote"><p dir="auto">${esc(r.text)}</p></article>`).join(''):'',
+  note('Live analysis · '+(data.source||'Amazon')),
+  bar(button('paste','Paste reviews instead','notes','text'))
+ ].filter(Boolean).join('');
+}
 async function lookup(text,force=false){
  const info=I.productKey(text.trim()),area=byId('urlResult');
  if(!info)return toast('Paste the full product URL with an Amazon ASIN or Flipkart product ID.');
  selectedURL=info.url;activeSource=info;providerProduct=null;
  const local=db.data.filter(r=>{
-   const source=I.productKey(r.url);
-   return source?source.id===info.id&&source.site===info.site:String(r.product).toUpperCase()===info.id;
+  const source=I.productKey(r.url);
+  return source?source.id===info.id&&source.site===info.site:String(r.product).toUpperCase()===info.id;
  });
  if(local.length&&!force)return showMatch(info,local);
  const rev=++revision;
  area.innerHTML=note('Checking available review sources…');
- try{
-   const data=await api('product',{url:info.url});
-   if(rev!==revision||!area.isConnected)return;
-   if(!data.rows?.length)throw Error('The provider returned no review text.');
-   providerProduct=data;showMatch(info,data.rows);
- }catch(e){
-   if(rev!==revision||!area.isConnected)return;
-   area.innerHTML=split(head(info.site+' · '+info.id)+note(e.message)+pasteForm(info),head('Other ways to continue')+cards([['upload','Import an export','Match a product URL or ASIN column to connect the link to saved reviews.'],['scan','Capture visible reviews','Open the listing in your browser and use the included extension to export a CSV.']])+bar(link('bulk','Import CSV','primary'),button('capture','Extension guide','help'),link('integrations','Connections','text')));
- }
+ let report=null,provider=null;
+ try{ report=await api('analyze',{url:info.url}); }
+ catch(e){ try{ provider=await api('product',{url:info.url}); }catch(e2){} }
+ if(rev!==revision||!area.isConnected)return;
+ if(report){area.innerHTML=productReport(info,report);return;}
+ if(provider&&provider.rows?.length){providerProduct=provider;showMatch(info,provider.rows);return;}
+ area.innerHTML=split(head(info.site+' · '+info.id)+note('No live listing or review feed is available for this product.')+pasteForm(info),head('Other ways to continue')+cards([['upload','Import an export','Match a product URL or ASIN column to connect the link to saved reviews.'],['scan','Capture visible reviews','Open the listing in your browser and use the included extension to export a CSV.']])+bar(link('bulk','Import CSV','primary'),button('capture','Extension guide','help'),link('integrations','Connections','text')));
 }
 function pasteForm(info){
  return `<form id="pasteReviews" class="d-form">${input('Product name or ID','product',info?.id||'','text','maxlength="200" required')}
