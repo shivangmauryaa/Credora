@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared summary · Credora</title>
+<style>@font-face{font-family:Inter;src:url(assets/inter.woff)}body{margin:0;background:#f3f8f5;color:#13221b;font:16px/1.5 Inter,Arial,sans-serif}main{max-width:640px;margin:6vh auto;background:white;border:1px solid #d6e2d9;padding:clamp(20px,5vw,48px);border-radius:16px}h1{letter-spacing:-.04em}strong{font-size:24px;color:#005438}li{padding:14px 0;border-bottom:1px solid #e2e9e4;display:flex;justify-content:space-between}ul{padding:0}small{color:#53645b}button{background:#005438;color:white;padding:12px 20px;border:0;border-radius:6px;font:inherit;cursor:pointer}@media print{button{display:none}}</style>
+<main><strong>Credora</strong><h1>Review summary</h1><p id="summary">This link is missing a valid summary.</p><ul></ul>
+<p><small>Shared snapshot supplied by the sender. Patterns may overlap. Counts do not prove authenticity. This page has no connection to the original workspace.</small></p>
+<button onclick="print()">Print / PDF</button></main>
+<script>
+try{
+const a=JSON.parse(atob(location.hash.slice(1)));
+const n=['Duplicate text','Incentive language','Repetitive praise','Rating mismatch','Promotional wording','Repeated punctuation','Generated-text pattern'];
+if(!Array.isArray(a.signals)||a.signals.length!==n.length||![a.count,a.flagged,a.rated,...a.signals].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=a.count)||!(a.mean==='—'||(+a.mean>=1&&+a.mean<=5)))throw Error();
+document.querySelector('#summary').textContent=a.flagged+' of '+a.count+' reviews flagged. Average of '+a.rated+' available ratings · '+a.mean+' ★';
+n.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.textContent=t;b.textContent=a.signals[i];li.append(b);document.querySelector('ul').append(li);});
+}catch{}
+</script></html>
