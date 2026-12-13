@@ -72,11 +72,28 @@ class WorkspaceTests(unittest.TestCase):
             self.assertIn('href="/sign-in"', self.call(guest,"GET","/home").text)
             self.assertIn('id="loginForm"', self.call(guest,"GET","/sign-in").text)
         c = self.account("Visitor")
-        for path in ("/","/home","/index.html","/home.html","/sign-in","/login"):
+        for path in ("/","/home","/index.html","/home.html"):
+            self.call(c,"GET",path)
+        for path in ("/sign-in","/login"):
             self.assertEqual(self.call(c,"GET",path,303).headers["Location"], "/dashboard")
         self.call(c,"GET","/dashboard")
         self.call(c,"POST","/api/auth/logout",303)
         self.call(c,"GET","/api/workspace",401)
+
+    def test_phone_uses_full_site(self):
+        import os
+        phone = {"User-Agent": "Mozilla/5.0 (iPhone) Mobile Safari"}
+        with requests.Session() as guest, patch.dict(os.environ, CREDORA_UI="mobile"):
+            guest.trust_env = False
+            for alias in ("/mobile", "/mobile/", "/mobile/index.html"):
+                self.assertEqual(self.call(guest, "GET", alias, 303, headers=phone).headers["Location"], "/")
+            for url, file in (("/", "index.html"), ("/home", "home.html"), ("/login", "sign-in.html")):
+                self.assertEqual(self.call(guest, "GET", url, headers=phone).content, (app.ROOT / file).read_bytes())
+            self.assertEqual(self.call(guest, "GET", "/dashboard", 303, headers=phone).headers["Location"], "/sign-in")
+            user = self.account("Phone")
+            shell = self.call(user, "GET", "/dashboard").text
+            for path in app.ROUTES.values():
+                self.assertEqual(self.call(user, "GET", path, headers=phone).text, shell, path)
 
     def test_review_workspace(self):
         with requests.Session() as guest:
