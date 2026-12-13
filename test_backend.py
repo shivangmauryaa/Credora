@@ -68,10 +68,13 @@ class WorkspaceTests(unittest.TestCase):
         with requests.Session() as guest:
             self.call(guest,"GET","/api/workspace",401)
             self.call(guest,"GET","/dashboard",303)
+            self.assertIn('href="/home"', self.call(guest,"GET","/").text)
+            self.assertIn('href="/sign-in"', self.call(guest,"GET","/home").text)
+            self.assertIn('id="loginForm"', self.call(guest,"GET","/sign-in").text)
         c = self.account("Visitor")
-        for path in ("/","/home","/dashboard"):
-            self.call(c,"GET",path)
-        self.call(c,"GET","/login",303)
+        for path in ("/","/home","/index.html","/home.html","/sign-in","/login"):
+            self.assertEqual(self.call(c,"GET",path,303).headers["Location"], "/dashboard")
+        self.call(c,"GET","/dashboard")
         self.call(c,"POST","/api/auth/logout",303)
         self.call(c,"GET","/api/workspace",401)
 
