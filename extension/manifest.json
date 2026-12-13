@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Credora • Review capture",
+  "version": "1.0.0",
+  "description": "Preview visible Amazon and Flipkart reviews and export a local CSV for Credora.",
+  "action": { "default_title": "Capture reviews in Credora", "default_popup": "popup.html" },
+  "permissions": ["activeTab", "scripting"]
+}
