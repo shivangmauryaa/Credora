@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Product checker · Credora</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%3Crect%20width%3D'200'%20height%3D'200'%20rx%3D'44'%20fill%3D'%230B0622'%2F%3E%3Cg%20transform%3D'translate(0%206)'%3E%3Cpath%20d%3D'M100%2014L32%2053V96C32%20126%2052%20148%20100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L130%20110.5L100%20128L70%20110.5V75.5L100%2058L130%2075.5L168%2053Z'%20fill%3D'%233B5BFF'%2F%3E%3Cpath%20d%3D'M100%2014L32%2053L51%2064.25L100%2036Z'%20fill%3D'%233A63F0'%2F%3E%3Cpath%20d%3D'M100%2014L168%2053L149%2064.25L100%2036Z'%20fill%3D'%236B74FA'%2F%3E%3Cpath%20d%3D'M32%2053V96C32%20126%2052%20148%20100%20174V151C64%20132%2051%20119%2051%20101V64.25Z'%20fill%3D'%232D5CF2'%2F%3E%3Cpath%20d%3D'M100%20174C129.8%20157.9%20148.8%20143.3%20159%20127.4L144.5%20119C137%20130%20124%20138.4%20100%20151Z'%20fill%3D'%232954D9'%2F%3E%3Cpath%20d%3D'M100%2036L51%2064.25L70%2075.5L100%2058Z'%20fill%3D'%23B49BFF'%2F%3E%3Cpath%20d%3D'M51%2064.25V101C51%20119%2064%20132%20100%20151V128L70%20110.5V75.5Z'%20fill%3D'%23B68AFF'%2F%3E%3Cpath%20d%3D'M100%20151C124%20138.4%20137%20130%20144.5%20119L130%20110.5L100%20128Z'%20fill%3D'%23BDA4FF'%2F%3E%3Cpath%20d%3D'M100%2036L130%2075.5L100%2058Z'%20fill%3D'%239994FF'%2F%3E%3Cpath%20d%3D'M100%2036L149%2064.25L130%2075.5Z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
-  <meta name="description" content="AI-powered Amazon product and fake review analyzer. Paste any Amazon URL for a complete trust report.">
+  <meta name="description" content="Check an Amazon listing, its ratings and its credibility report.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=block">
@@ -620,6 +620,14 @@
     }
 
     .report.visible { display: flex; }
+    [hidden] { display: none !important; }
+    .report .kpi-grid, .report .two-col, .report .pc-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    }
+    .report .two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+    .report .prod-header > div { min-width: 0; overflow-wrap: anywhere; }
+    .api-config-input, .url-input { min-width: 0; }
+    .right { flex-wrap: wrap; }
 
     @keyframes panelUp {
       from { opacity: 0; transform: translateY(16px); }
@@ -1146,6 +1154,43 @@
       border-top: 1px solid rgba(255, 255, 255, .06);
     }
 
+    /* DETAILED ANALYSIS INSIGHTS */
+    .insight {
+      border-top: 1px solid var(--glass-border-soft);
+      padding: 12px 0;
+    }
+    .insight:first-child { border-top: 0; padding-top: 0; }
+    .insight summary {
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 550;
+      color: #ECECEF;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .insight summary::-webkit-details-marker { display: none; }
+    .insight summary::before {
+      content: "▸";
+      color: var(--accent-soft);
+      font-size: 11px;
+      transition: transform .15s ease;
+    }
+    .insight[open] summary::before { transform: rotate(90deg); }
+    .insight-body {
+      margin-top: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 17px;
+    }
+    .insight-body p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
     /* ============================================================
        RESPONSIVE BREAKPOINTS
        ============================================================ */
@@ -1157,12 +1202,22 @@
     }
 
     @media (max-width: 640px) {
+      .nav { gap: 8px; }
+      .nav-actions > a { display: none; }
+      .frame { padding-top: 18px; }
+      .glass-panel { padding: 18px; }
+      .api-pill { max-width: 100%; min-width: 0; }
+      .api-cluster { justify-content: space-between; }
+      .domain-pill { max-width: 100%; }
+      .domain-pill { padding-inline: 0; }
+      .right .send { flex: 1 0 auto; }
+      .prod-actions > * { flex-grow: 1; justify-content: center; }
       .signals-grid, .scan-steps { grid-template-columns: 1fr; }
       .tools { flex-direction: column; align-items: stretch; }
       .right { margin-left: 0; justify-content: space-between; }
       .score-wrap { flex-direction: column; align-items: flex-start; }
       .brand-tag { display: none; }
-      .api-url-text { max-width: 170px; }
+      .api-url-text { max-width: 28vw; }
     }
 
     /* ENTRANCE ANIMATION */
@@ -1190,15 +1245,15 @@
   <div class="frame">
     <!-- 1. Top Navigation -->
     <header class="nav">
-      <div class="brand" id="homeBtn" role="button" tabindex="0" aria-label="Reset analyzer">
+      <a class="brand" id="homeBtn" href="/dashboard" aria-label="Back to dashboard" title="Back to dashboard">
         <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
           <circle cx="17" cy="17" r="17" fill="#9C86CE"/>
           <circle cx="17" cy="17" r="8.6" fill="#FFFFFF"/>
           <circle cx="17" cy="17" r="3.7" fill="#151519"/>
         </svg>
         <span class="brand-name">Credora</span>
-        <span class="brand-tag">Review Engine</span>
-      </div>
+        <span class="brand-tag">← Dashboard</span>
+      </a>
 
       <nav class="links" aria-label="Primary">
         <a href="#" id="navAnalyze">Analyze</a>
@@ -1207,7 +1262,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn-ghost" href="https://www.ratebud.ai/" target="_blank" rel="noopener noreferrer">RateBud ↗</a><button type="button" class="cta" id="resetBtn">New Scan</button>
+        <button type="button" class="cta" id="resetBtn">New Scan</button>
       </div>
     </header>
 
@@ -1215,7 +1270,7 @@
     <main class="hero">
       <div class="hero-head">
         <h1 class="h1">Check an Amazon product.</h1>
-        <p class="subtitle">Fetch the Amazon listing and check for a published RateBud grade.</p>
+        <p class="subtitle">Fetch the Amazon listing and see its credibility report.</p>
       </div>
 
       <form class="card" id="analyzeForm" novalidate>
@@ -1245,7 +1300,7 @@
             type="url"
             id="apiInput"
             class="api-config-input"
-            value="http://127.0.0.1:5000/api/analyze"
+            value="/api/analyze"
             placeholder="http://127.0.0.1:5000/api/analyze"
             spellcheck="false"
           >
@@ -1255,9 +1310,9 @@
         <!-- Bottom Toolbar Inside Card (NO Example Chips) -->
         <div class="tools">
           <div class="api-cluster">
-            <div class="api-pill" title="Configured Flask backend endpoint">
+            <div class="api-pill" title="Configured API endpoint">
               <span class="api-dot" id="apiDot"></span>
-              <span class="api-url-text" id="apiUrlLabel">API: http://127.0.0.1:5000/api/analyze</span>
+              <span class="api-url-text" id="apiUrlLabel">API: /api/analyze</span>
             </div>
             <button type="button" class="config-btn" id="configBtn">Configure</button>
           </div>
@@ -1326,7 +1381,7 @@
           <a href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost" id="rAmazonLink">
             Open on Amazon ↗
           </a>
-          <a id="sourceLink" class="btn-ghost" target="_blank" rel="noopener noreferrer" href="https://www.ratebud.ai/">Check on RateBud ↗</a><button type="button" class="btn-ghost" id="exportJsonBtn">
+          <button type="button" class="btn-ghost" id="exportJsonBtn">
             Export JSON
           </button>
         </div>
@@ -1336,7 +1391,7 @@
       <div class="kpi-grid">
         <!-- Trust Score Ring Gauge -->
         <div class="glass-panel">
-          <div class="kpi-label">RateBud Trust Score</div>
+          <div class="kpi-label">Credora Trust Score</div>
           <div class="score-wrap">
             <div class="ring-box">
               <svg viewBox="0 0 104 104">
@@ -1392,12 +1447,12 @@
         <div class="glass-panel">
           <div class="section-title">
             <span>Rating Distribution</span>
-            <span class="section-sub">Amazon Listed vs. Adjusted</span>
+            <span class="section-sub" id="distSub">Amazon Listed vs. Adjusted</span>
           </div>
           <div class="dist-list" id="rDist"></div>
           <div class="legend">
             <span><i class="swatch" style="background:rgba(255,255,255,.35)"></i> Amazon Listed</span>
-            <span><i class="swatch" style="background:var(--accent)"></i> Adjusted Authentic</span>
+            <span id="legendAdj"><i class="swatch" style="background:var(--accent)"></i> Adjusted Authentic</span>
           </div>
         </div>
       </div>
@@ -1429,13 +1484,24 @@
         </div>
         <div class="reviews-grid" id="rSamples"></div>
       </div>
+
+      <!-- Full detailed analysis (pros/cons, velocity, comparison, limits, checklist) -->
+      <div class="glass-panel" id="rInsightsPanel" style="display:none">
+        <div class="section-title">
+          <span>Detailed Analysis</span>
+          <span class="section-sub" id="rInsightsMeta"></span>
+        </div>
+        <div id="rInsights"></div>
+      </div>
     </section>
   </div>
 
   <script>
     (function () {
       // Configured backend API endpoint (persisted in localStorage)
-      let apiEndpoint = localStorage.getItem("ratebud_api_url") || "http://127.0.0.1:5000/api/analyze";
+      const previousEndpoint = localStorage.getItem("credora_api_url");
+      let apiEndpoint = !previousEndpoint || previousEndpoint === "http://127.0.0.1:5000/api/analyze"
+        ? location.origin + "/api/analyze" : previousEndpoint;
 
       // DOM References
       const form = document.getElementById("analyzeForm");
@@ -1533,7 +1599,7 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
         sourceNotice.className = "source-notice live";
         sourceNotice.textContent = data.fetchedAt
           ? "Listing fetched from " + data.domain + " at " + new Date(data.fetchedAt).toLocaleString() +
-            (data.grade ? " · Grade from RateBud." : " · No published RateBud grade available.")
+            (data.grade ? " · Credibility grade available." : " · No published grade available.")
           : "Published report from " + (data.source || "the configured backend") +
             (data.published ? " · Updated " + String(data.published).slice(0,10) : "");
 
@@ -1548,7 +1614,6 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
         document.getElementById("rVerifiedRate").textContent = data.verifiedPct == null ? "Unavailable" : data.verifiedPct + "%";
         document.getElementById("rScanTime").textContent = `Scanned: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
         document.getElementById("rAmazonLink").href = data.url;
-        document.getElementById("sourceLink").href = data.grade && /^[A-Z0-9]{10}$/.test(data.asin || "") ? "https://www.ratebud.ai/product/" + data.asin : "https://www.ratebud.ai/";
 
         // Animated SVG circular ring gauge
         const ring = document.getElementById("rRing");
@@ -1584,7 +1649,7 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
           { label: "Authentic Human Reviews", val: data.breakdown.authentic, color: "var(--grade-a)" },
           { label: "Suspicious / Unnatural", val: data.breakdown.suspicious, color: "var(--grade-c)" },
           { label: "AI-Generated Detected", val: data.breakdown.ai, color: "var(--grade-f)" }
-        ].map(b => `
+        ].filter(b => b.val != null).map(b => `
           <div class="b-item">
             <div class="b-top">
               <span style="color:#D6D7DC">${b.label}</span>
@@ -1608,17 +1673,24 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
           </div>
         `).join("");
 
-        // Rating Distribution Dual Bars
-        document.getElementById("rDist").innerHTML = (data.dist || []).map(d => `
+        // Rating Distribution bars (adjusted bar only when screening data exists)
+        document.getElementById("rDist").innerHTML = (data.dist || []).map(d => {
+          const hasAdj = d.adj != null;
+          return `
           <div class="dist-row">
             <span style="color:#D6D7DC; font-weight:500;">${Number(d.star)} ★</span>
             <div class="dist-bars">
               <div class="dist-track"><div class="dist-fill-raw" style="width:${percent(d.raw)}%"></div></div>
-              <div class="dist-track"><div class="dist-fill-adj" style="width:${percent(d.adj)}%"></div></div>
+              ${hasAdj ? `<div class="dist-track"><div class="dist-fill-adj" style="width:${percent(d.adj)}%"></div></div>` : ''}
             </div>
-            <div class="dist-nums">${percent(d.raw)}% → <strong>${percent(d.adj)}%</strong></div>
-          </div>
-        `).join("");
+            <div class="dist-nums">${hasAdj ? percent(d.raw) + '% → <strong>' + percent(d.adj) + '%</strong>' : percent(d.raw) + '%'}</div>
+          </div>`;
+        }).join("");
+        const anyAdj = (data.dist || []).some(d => d.adj != null);
+        const distSub = document.getElementById("distSub");
+        if (distSub) distSub.textContent = anyAdj ? "Amazon Listed vs. Adjusted" : "Amazon Listed";
+        const legendAdj = document.getElementById("legendAdj");
+        if (legendAdj) legendAdj.style.display = anyAdj ? "" : "none";
 
         // Verified Pros & Cons
         document.getElementById("rPros").innerHTML = (data.pros || []).map(p =>
@@ -1640,17 +1712,44 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
           </article>
         `).join("");
 
+        // Full detailed analysis (pros/cons narrative, velocity, comparison, limits, checklist)
+        const insights = data.insights || [];
+        const insightsPanel = document.getElementById("rInsightsPanel");
+        if (insights.length) {
+          insightsPanel.style.display = "";
+          document.getElementById("rInsightsMeta").textContent =
+            [data.recommendation, data.analysisDate ? "Analyzed " + data.analysisDate : ""].filter(Boolean).join(" · ");
+          document.getElementById("rInsights").innerHTML = insights.map((it, i) => `
+            <details class="insight" ${i === 0 ? "open" : ""}>
+              <summary>${escapeHtml(it.title)}</summary>
+              <div class="insight-body"><p>${escapeHtml((it.lines || []).join(" ").replace(/\s+/g, " ").trim())}</p></div>
+            </details>
+          `).join("");
+        } else {
+          insightsPanel.style.display = "none";
+        }
+
+        // A listing can be available without a review report. Only show panels with evidence.
         for (const id of ["rSignals","rPros","rCons","rBreakdown","rSamples","rDist"]) {
           const box = document.getElementById(id);
-          if (!box.children.length) box.textContent = "Unavailable from this source.";
+          box.closest(".glass-panel").hidden = !box.children.length;
         }
+        for (const row of report.querySelectorAll(".two-col, .pc-grid")) {
+          row.hidden = !row.querySelector(".glass-panel:not([hidden])");
+        }
+        document.getElementById("navSignals").hidden = !data.signals?.length;
+        document.querySelector(".ring-box").hidden = data.trustScore == null;
+        document.getElementById("rVerifiedRate").parentElement.hidden = data.verifiedPct == null;
+        document.getElementById("rAdjRating").closest(".rating-row").hidden = data.adjRating == null;
         report.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
       // Fetch the live listing and any available review report.
+      let lastError = "";
       async function fetchFromBackend(parsed) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 18000);
+        lastError = "";
         try {
           const res = await fetch(apiEndpoint, {
             method: "POST",
@@ -1658,7 +1757,13 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
             body: JSON.stringify({ url: parsed.url, asin: parsed.asin, domain: parsed.host }),
             signal: controller.signal
           });
-          if (!res.ok) return null;
+          if (!res.ok) {
+            try {
+              const err = await res.json();
+              lastError = err.detail || err.error || "";
+            } catch {}
+            return null;
+          }
           const json = await res.json();
           if (!json || typeof json.title !== "string" || !json.title.trim() ||
               (parsed.asin && json.asin !== parsed.asin)) return null;
@@ -1670,6 +1775,7 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
           }
           return {...json, url: parsed.url, domain: json.domain || parsed.host, asin: json.asin || parsed.asin};
         } catch {
+          lastError = lastError || "Could not reach the analyzer. Make sure the server is running.";
           return null;
         } finally {
           clearTimeout(timer);
@@ -1730,7 +1836,7 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
           scanner.classList.remove("visible");
           apiDot.classList.remove("online");
           apiDot.classList.add("offline");
-          showError("Live lookup unavailable. Check the API endpoint or open the product on Amazon.");
+          showError(lastError || "Live lookup unavailable. Check the API endpoint or open the product on Amazon.");
         }
       }
 
@@ -1762,7 +1868,7 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
           try { if (!["https:","http:"].includes(new URL(val).protocol)) throw Error(); }
           catch { showError("Enter an HTTP or HTTPS API endpoint."); return; }
           apiEndpoint = val;
-          localStorage.setItem("ratebud_api_url", apiEndpoint);
+          localStorage.setItem("credora_api_url", apiEndpoint);
           updateApiDisplay();
         }
         apiConfigRow.classList.remove("open");
@@ -1789,7 +1895,6 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
       }
 
       document.getElementById("resetBtn").addEventListener("click", resetView);
-      document.getElementById("homeBtn").addEventListener("click", resetView);
       document.getElementById("navAnalyze").addEventListener("click", (e) => { e.preventDefault(); resetView(); });
       document.getElementById("navBackend").addEventListener("click", (e) => {
         e.preventDefault();
@@ -1804,8 +1909,9 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
       });
 
       const sharedUrl = new URLSearchParams(location.search).get("url");
-      if (sharedUrl && parseAmazonUrl(sharedUrl)) {
+      if (sharedUrl !== null) {
         urlInput.value = sharedUrl;
+        clearBtn.classList.toggle("visible", !!sharedUrl);
         runAnalysis(sharedUrl);
       }
 
@@ -1815,7 +1921,7 @@ function percent(value) { return Math.min(100, Math.max(0, Number(value) || 0));
         const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `ratebud-${currentReport.asin}.json`;
+        a.download = `credora-${currentReport.asin}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
       });
