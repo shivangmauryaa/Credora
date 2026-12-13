@@ -1493,6 +1493,8 @@
     /* =========================================================================
        11. SMALL SCREENS (<= 820px)
        ========================================================================= */
+    .nav-toggle, .nav-menu .mobile-demo { display: none; }
+
     @media (max-width: 820px) {
       :root {
         --u: calc(100vw / 390);
@@ -1515,21 +1517,49 @@
         height: 28px;
       }
 
-      .nav-menu,
-      .nav-login,
-      .pill-glass {
-        display: none;
+      .logo img { width: min(27vw, 135px); height: auto; }
+      .nav-right { margin-left: auto; gap: 10px; }
+      .nav-login { display: inline-flex; align-items: center; height: 42px; font-size: 14px; padding: 0; }
+      .nav-menu, .pill-glass { display: none; }
+      .nav-toggle {
+        order: 1;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin-left: 10px;
+        border: 1px solid rgba(220,225,255,.35);
+        border-radius: 10px;
+        background: rgba(24,26,81,.62);
+        color: white;
       }
+      .nav-toggle[aria-expanded=true] + .nav-menu {
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 2px;
+        left: auto;
+        right: 0;
+        top: 50px;
+        transform: none;
+        width: min(270px, 100%);
+        max-height: calc(100dvh - 80px);
+        overflow-y: auto;
+        background: rgba(18,20,72,.96);
+        box-shadow: 0 12px 40px rgba(10,8,36,.25);
+      }
+      .nav-menu .nav-item { display: flex; justify-content: space-between; font-size: 15px; min-height: 44px; padding: 0 14px; }
 
       .pill-dark {
         height: 38px;
         font-size: 13px;
-        padding: 0 13px;
+        padding: 0 10px;
         border-radius: 9px;
       }
 
       #hero {
-        min-height: 100svh;
+        height: 100svh;
+        min-height: 480px;
       }
 
       .hero-h1 {
@@ -1837,6 +1867,12 @@
     /* =========================================================================
        12. REDUCED MOTION
        ========================================================================= */
+    @media (max-width: 379px) {
+      .nav-right .pill-dark { display: none; }
+      .hero-btns { gap: 6px; left: 14px; }
+      .hero-btns .btn { font-size: 13px; padding: 0 11px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -1882,11 +1918,15 @@
   <!-- Fixed Navigation -->
   <nav class="nav" id="nav" data-in>
     <a class="logo" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgOTYiIGZpbGw9Im5vbmUiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iQ3JlZG9yYSI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyaC1vdGwiIHgxPSIzMiIgeTE9IjUzIiB4Mj0iMTAwIiB5Mj0iMTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJGNkRGNiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0QjVDRUIiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtb3RyIiB4MT0iMTAwIiB5MT0iMTQiIHgyPSIxNjgiIHkyPSI1MyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN0I3Q0ZGIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRCNjZGNSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyaC1vbCIgeDE9IjMyIiB5MT0iNTMiIHgyPSIxMDAiIHkyPSIxNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM1NEFEOCIgLz48c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzJBNThFQyIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzNTczRkEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtb2JyIiB4MT0iMTAwIiB5MT0iMTc0IiB4Mj0iMTU5IiB5Mj0iMTI3IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMyMjNGQTgiIC8+PHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiMyQjU2REYiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNDE3QkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY3JoLWl0bCIgeDE9IjUxIiB5MT0iNjQiIHgyPSIxMDAiIHkyPSIzNiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRTVENEZGIiAvPjxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjQTg5MUZGIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzc5NzRGNyIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyaC1pbCIgeDE9IjUxIiB5MT0iNjQiIHgyPSIxMDAiIHkyPSIxNTEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzc5NTdGQSIgLz48c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI0FFN0RGRiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFN0NFRkYiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtaWJyIiB4MT0iMTAwIiB5MT0iMTUxIiB4Mj0iMTQ0LjUiIHkyPSIxMTkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzg3NkNGNSIgLz48c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iI0JDQTRGRiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFNEQ0RkYiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtcGEiIHgxPSIxMDAiIHkxPSIzNiIgeDI9IjEzMCIgeTI9Ijc1LjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0E5QTFGRiIgLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3QzgwRjgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjcmgtcGgiIHgxPSIxMDAiIHkxPSIzNiIgeDI9IjE0NCIgeTI9IjY4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEN0QwRkYiIC8+PHN0b3Agb2Zmc2V0PSI1MiUiIHN0b3AtY29sb3I9IiNGN0Y0RkYiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkZGRkZGIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC04IDUpIHNjYWxlKDAuNDYpIj4KICAgIDxwYXRoIGQ9Ik0xMDAgMTRMMzIgNTNWOTZDMzIgMTI2IDUyIDE0OCAxMDAgMTc0QzEyOS44IDE1Ny45IDE0OC44IDE0My4zIDE1OSAxMjcuNEwxMzAgMTEwLjVMMTAwIDEyOEw3MCAxMTAuNVY3NS41TDEwMCA1OEwxMzAgNzUuNUwxNjggNTNaIiBmaWxsPSIjM0I1QkZGIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNEwzMiA1M0w1MSA2NC4yNUwxMDAgMzZaIiBmaWxsPSJ1cmwoI2NyaC1vdGwpIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNEwxNjggNTNMMTQ5IDY0LjI1TDEwMCAzNloiIGZpbGw9InVybCgjY3JoLW90cikiIC8+CiAgICA8cGF0aCBkPSJNMzIgNTNWOTZDMzIgMTI2IDUyIDE0OCAxMDAgMTc0VjE1MUM2NCAxMzIgNTEgMTE5IDUxIDEwMVY2NC4yNVoiIGZpbGw9InVybCgjY3JoLW9sKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMTc0QzEyOS44IDE1Ny45IDE0OC44IDE0My4zIDE1OSAxMjcuNEwxNDQuNSAxMTlDMTM3IDEzMCAxMjQgMTM4LjQgMTAwIDE1MVoiIGZpbGw9InVybCgjY3JoLW9icikiIC8+CiAgICA8cGF0aCBkPSJNMTAwIDM2TDUxIDY0LjI1TDcwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjcmgtaXRsKSIgLz4KICAgIDxwYXRoIGQ9Ik01MSA2NC4yNVYxMDFDNTEgMTE5IDY0IDEzMiAxMDAgMTUxVjEyOEw3MCAxMTAuNVY3NS41WiIgZmlsbD0idXJsKCNjcmgtaWwpIiAvPgogICAgPHBhdGggZD0iTTEwMCAxNTFDMTI0IDEzOC40IDEzNyAxMzAgMTQ0LjUgMTE5TDEzMCAxMTAuNUwxMDAgMTI4WiIgZmlsbD0idXJsKCNjcmgtaWJyKSIgLz4KICAgIDxwYXRoIGQ9Ik0xMDAgMzZMMTMwIDc1LjVMMTAwIDU4WiIgZmlsbD0idXJsKCNjcmgtcGEpIiAvPgogICAgPHBhdGggZD0iTTEwMCAzNkwxNDkgNjQuMjVMMTMwIDc1LjVaIiBmaWxsPSJ1cmwoI2NyaC1waCkiIC8+CiAgPC9nPgoKICA8dGV4dCB4PSI5MiIgeT0iNjQiIGZpbGw9IiNGNEYyRkYiIGZvbnQtZmFtaWx5PSImIzM5O0ludGVyIFRpZ2h0JiMzOTssICYjMzk7SW50ZXImIzM5OywgJiMzOTtQbHVzIEpha2FydGEgU2FucyYjMzk7LCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTAiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSItMC4wMjVlbSI+Q3JlZG9yYTwvdGV4dD4KPC9zdmc+" width="135" height="36" alt="Credora" /></a>
-    <div class="nav-menu">
+    <button type="button" class="nav-toggle" aria-controls="siteMenu" aria-expanded="false" aria-label="Navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="nav-menu" id="siteMenu">
       <a class="nav-item" href="#studio">Platform<svg viewBox="0 0 10 10"><path d="M2 3.5 l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
       <a class="nav-item" href="#packs">Capabilities<svg viewBox="0 0 10 10"><path d="M2 3.5 l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
       <a class="nav-item" href="#uses">User Roles<svg viewBox="0 0 10 10"><path d="M2 3.5 l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
       <a class="nav-item" href="#end">Credora AI</a>
+      <a class="nav-item mobile-demo" href="#end">Book a Demo</a>
     </div>
     <div class="nav-right">
       <a class="nav-login" href="/sign-in">Login</a>
@@ -2472,6 +2512,23 @@
     const violetEl = document.getElementById('sceneViolet');
     const nightEl = document.getElementById('sceneNight');
     const navEl = document.getElementById('nav');
+    const navToggle = navEl.querySelector('.nav-toggle');
+    const closeNav = () => navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.addEventListener('click', () => {
+      navToggle.setAttribute('aria-expanded', String(navToggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    document.addEventListener('click', event => {
+      if (!navToggle.contains(event.target)) closeNav();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+        closeNav();
+        navToggle.focus();
+      }
+    });
+    navEl.addEventListener('focusout', event => {
+      if (event.relatedTarget && !navEl.contains(event.relatedTarget)) closeNav();
+    });
     const endEl = document.getElementById('end');
     const videoEl = document.getElementById('pondvid');
 
