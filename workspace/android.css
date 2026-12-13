@@ -1,0 +1,87 @@
+/* Signed-in Android workspace. The scrollable page leaves room for the navigation. */
+@media screen {
+  body.android {
+    --top: 3.75rem;
+    --nav-bottom: env(safe-area-inset-bottom, 0px);
+    --nav-height: calc(55px + .82rem + var(--nav-bottom));
+  }
+  .android #workspace { padding-left: 0; padding-bottom: var(--nav-height); }
+  .android #sidebar { display: flex; width: 0; visibility: hidden; }
+  .android #sidebar.expanded { width: min(19rem, 90vw); visibility: visible; }
+  .android #sidebar #sections { padding-bottom: calc(1rem + var(--nav-bottom)); }
+  .android #workspace .topbar { padding: 0 .65rem; gap: .4rem; }
+  .android #workspace .mobile-nav { display: grid; margin: 0; width: 42px; height: 44px; }
+  .android #tabs, .android .topbar .tools .profile, .android .tools [data-act=fullscreen] { display: none; }
+  .android:not(.chat-mode) .topbar .home-brand { padding: 0; gap: .5rem; border: 0; font-size: 1.35rem; }
+  .android:not(.chat-mode) .home-brand .mark {
+    display: block; width: 2rem; height: 2rem; padding: .19rem; border-radius: .6rem; background: var(--rail-bg);
+  }
+  .android:not(.chat-mode) .topbar .home-brand span { display: inline; }
+  .android .topbar .tools { margin-left: auto; gap: 0; }
+  .android .utility-icons { padding: 0; gap: 0; }
+  .android .topbar .utility-icons button:not([data-act=fullscreen]), .android .global-search {
+    display: inline-flex; justify-content: center; align-items: center; width: 42px; height: 44px;
+  }
+  .android.chat-mode .topbar .home-brand { display: none; }
+  .android.chat-mode #historyToggle { margin-right: .25rem; }
+  .android:not(.chat-mode):not(.review-mode) #page { padding-bottom: 1.25rem; }
+  .android #toast { bottom: calc(var(--nav-height) + 1rem); }
+  #androidNav {
+    position: fixed; inset: auto 0 0; height: var(--nav-height); z-index: 20;
+    display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+    padding: .4rem max(.25rem,env(safe-area-inset-right)) calc(.42rem + var(--nav-bottom)) max(.25rem,env(safe-area-inset-left));
+    background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -3px 14px #0b372b06;
+  }
+  #androidNav > * {
+    display: flex; align-items: center; flex-direction: column; justify-content: center; gap: .22rem;
+    min-height: 54px; color: var(--mid); background: none; padding: 0; font-size: clamp(11px,3vw,13px);
+    text-decoration: none; letter-spacing: -.018em; line-height: 1.25; font-weight: 500;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  #androidNav span {
+    display: grid; place-items: center; height: 32px; width: min(56px,90%); border-radius: 2rem;
+    transition: background .16s, color .16s;
+  }
+  #androidNav .icon { width: 22px; height: 22px; stroke-width: 1.75; }
+  #androidNav :is(a[aria-current],button[aria-expanded=true]) { color: var(--pine); font-weight: 700; }
+  #androidNav :is(a[aria-current],button[aria-expanded=true]) span { background: var(--mint); }
+  #androidNav :is(a[aria-current],button[aria-expanded=true]) .icon { stroke-width: 2.1; }
+  #androidNav:has(button[aria-expanded=true]) a[aria-current] { color: var(--mid); font-weight: 500; }
+  #androidNav:has(button[aria-expanded=true]) a[aria-current] span { background: none; }
+  #androidNav > :active span { background: var(--lime); color: #0d352c; }
+  #androidNav > :focus-visible { outline: 2px solid var(--pine); border-radius: .7rem; }
+
+  .phone-dataset { display: flex; align-items: center; gap: .7rem; }
+  .phone-dataset .btn { min-height: 42px; font-size: .87rem; border-radius: .8rem; }
+  .phone-dataset .dataset-choice { min-width: 0; flex: 1; background: var(--mint); color: var(--pine); border-color: transparent; }
+  .phone-dataset .dataset-choice span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+  .phone-dataset .dataset-choice:after { flex: none; }
+  .phone-dataset .btn:last-child { flex: none; }
+  .phone-options { display: grid; gap: .5rem; min-width: 0; grid-template-columns: minmax(0,1fr); }
+  .phone-options h3 { margin: .4rem 0 .2rem; color: var(--soft); font-size: .88rem; }
+  .phone-options .btn { justify-content: flex-start; min-height: 44px; }
+  .phone-options .btn span { overflow: hidden; text-overflow: ellipsis; }
+  .android #modal:has(.phone-options,.phone-account) {
+    margin: auto auto var(--nav-height); width: min(100%,32rem); max-width: 100%;
+    max-height: calc(100dvh - var(--nav-height) - 1rem);
+    border-radius: 1.5rem 1.5rem 0 0; padding: 1.2rem 1.3rem 1.4rem;
+  }
+  .android #modal:has(.phone-options,.phone-account)::backdrop { bottom: var(--nav-height); }
+  .phone-account { display: flex; align-items: center; gap: .9rem; padding: .9rem; border-radius: 1rem; background: var(--mint); }
+  .phone-account .initial { width: 46px; height: 46px; border-radius: 50%; background: var(--rail-bg); color: #fff; font-size: 1rem; }
+  .phone-account strong, .phone-account small { display: block; }
+  .phone-account small { margin-top: .22rem; color: var(--mid); }
+  .android #modal:has(.phone-account) .actions:empty { display: none; }
+  .android #modal:has(.phone-account) .actions .btn { flex: 1; min-height: 46px; }
+}
+@media screen and (max-width: 360px) {
+  .android #workspace .topbar { padding-inline: .25rem; gap: .12rem; }
+  .android:not(.chat-mode) .topbar .home-brand { font-size: 1.15rem; }
+  .android .topbar .utility-icons button:not([data-act=fullscreen]), .android .global-search { width: 38px; }
+}
+@media screen and (max-height: 480px) and (min-width: 600px) {
+  body.android { --nav-height: calc(49px + var(--nav-bottom)); }
+  #androidNav { padding-top: 2px; padding-bottom: calc(2px + var(--nav-bottom)); }
+  #androidNav > * { flex-direction: row; min-height: 44px; gap: 4px; }
+  #androidNav span { width: 34px; }
+}

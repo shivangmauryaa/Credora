@@ -474,7 +474,9 @@ const bulkController=(()=>{
     const pending=state.pending;
     if(!pending||state.job||state.reading||get('#runImport')?.disabled||!mayImport())return;
     saving(async()=>{
-      const run=crypto.randomUUID();
+      // HTTP on a LAN address supports getRandomValues, but can lack randomUUID.
+      const run=crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+        byte=>byte.toString(16).padStart(2,'0')).join('');
       const job=state.job={run,request:0,stage:'Reading reviews',label:'Uploading to your local workspace',percent:0};
       state.error='';progressPage();
       let saved=false;

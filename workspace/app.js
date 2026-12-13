@@ -30,6 +30,7 @@ function show(title,html,wide=false){
   body.innerHTML=html;formAction=null;checkPermissions(body);
   if(document.body.classList.contains('nav-open'))foldSidebar();
   if(!modal.open)modal.showModal();
+  syncAndroidNav();
   modal.scrollTop=0;
   ($('[autofocus]',modal)||$('[data-act="close"]',modal)).focus({preventScroll:true});
 }
@@ -41,6 +42,33 @@ function fail(msg){$('#error').textContent=msg;$('#error').hidden=false;}
 function done(msg){close();render();toast(msg);}
 // One fixed rail. Expanding it never changes the main column's width.
 const sidebar=$('#sidebar'),nav=$('#sections'),railButton=$('.mobile-nav');
+// Keep the existing routes, keyboard navigation and account controls on Android.
+function createAndroidNav(){
+  // Port 8001 is the phone view, even in browsers that report a desktop user agent.
+  const phoneView=location.port==='8001'||navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent);
+  if(!$('.profile').dataset.account||!phoneView)return null;
+  const bar=document.createElement('nav');
+  bar.id='androidNav';
+  bar.setAttribute('aria-label','Main navigation');
+  const items=[['dashboard','Dashboard','grid'],['ai','AI','ai'],['analyzer','Analyze','scan'],['cases','Cases','case']];
+  bar.innerHTML=items.map(([id,label,icon])=>
+    `<a data-go="${id}" href="${esc(router.href(id))}"><span>${ic(icon)}</span>${label}</a>`
+  ).join('')+`<button type="button" data-act="profile" aria-haspopup="dialog"><span>${ic('person')}</span>Profile</button>`;
+  document.body.classList.add('android');
+  $('#workspace').append(bar);
+  return bar;
+}
+const androidNav=createAndroidNav();
+// Native dialogs make everything outside them inert. Keep the same, fixed
+// navigation inside the two bottom sheets while they are open.
+function syncAndroidNav(){
+  if(!androidNav)return;
+  const sheet=modal.open?body.querySelector('.phone-account,.phone-options'):null;
+  const host=sheet?modal:$('#workspace');
+  if(androidNav.parentElement!==host)host.append(androidNav);
+  $('button',androidNav).setAttribute('aria-expanded',String(!!sheet?.matches('.phone-account')));
+}
+if(androidNav)modal.addEventListener('close',syncAndroidNav);
 const sections=[
   'dashboard','ai',null,'analyzer','bulk','datasets','lookup','link',
   ['Review patterns','network','campaigns','similar','network','overlap','monitor','replay'],
@@ -55,6 +83,7 @@ let keyboardNav=false;
 function expandSidebar(touch=false){
   if(touch){
     document.body.classList.add('nav-open');
+    if(androidNav)androidNav.inert=true;
     $('#page').inert=true;$('.topbar').inert=true;
   }
   sidebar.classList.add('expanded');
@@ -64,6 +93,7 @@ function foldSidebar(focusMain=false){
   const hadFocus=sidebar.contains(document.activeElement);
   sidebar.classList.remove('expanded');
   document.body.classList.remove('nav-open');
+  if(androidNav)androidNav.inert=document.body.classList.contains('history-open');
   $('#page').inert=false;$('.topbar').inert=false;
   railButton.setAttribute('aria-expanded','false');
   if(hadFocus&&focusMain)$('#page').focus({preventScroll:true});
@@ -90,6 +120,10 @@ function navLink(id,child=false){
   return `<${elem} class="nav-item ${page===id?'on':''} ${child?'child':''}" ${attr} aria-label="${esc(name)}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span class="rail-text">${esc(name)}</span></${elem}>`;
 }
 function navigation(){
+  if(androidNav)for(const link of $$('a',androidNav)){
+    if(link.dataset.go===page)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
   const tabs=$('#tabs');
   if(!tabs.childElementCount)tabs.innerHTML=['dashboard','ai','analyzer','sellers','cases','reports'].map(id=>
     `<a data-go="${id}" href="${esc(router.href(id))}">${ic(pages[id][1])}<span>${pages[id][0]}</span></a>`).join('');
@@ -614,7 +648,11 @@ function listFilter(){
   form('Filter results',select(entity?'Trust':'Status or signal','choice',choices,statusFilter,'All'),'Apply filter',v=>{statusFilter=v.choice;pageNo=0;selected.clear();done('Filter applied');},btn('reset','Clear filters'));
 }
 const actions={
-  profile:()=>accountId?profilePanel():location.assign('/sign-in'),
+  profile:()=>{
+    if(androidNav&&modal.open&&body.querySelector('.phone-account'))return close();
+    if(accountId)profilePanel();
+    else location.assign('/sign-in');
+  },
   go:id=>navigate(id),close,
   collapse:()=>{
     if(sidebar.classList.contains('expanded'))foldSidebar(true);

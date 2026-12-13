@@ -156,7 +156,8 @@ function profilePanel(){
   const {name,email,role}=$('.profile').dataset;
   const list=session.spaces.length>1?'<h3>Switch workspace</h3>'+session.spaces.map(w=>
     btn('space',w.id===session.account?'My workspace':w.name+' · '+w.role,w.id===session.owner?'check':'people','soft',w.id)).join(''):'';
-  show(name,line('Email',email)+line('Account role',role)+line('Workspace access',session.role)+
+  const identity=androidNav?`<div class="phone-account">${initials(name)}<div><strong>${esc(name)}</strong><small>${esc(email)}</small></div></div>`:line('Email',email);
+  show(androidNav?'Profile':name,identity+line('Account role',role)+line('Workspace access',session.role)+
     group(list)+group(go('settings')+'<button type="submit" form="logout" class="btn lime">Sign out</button>'));
 }
 function roleInfo(){

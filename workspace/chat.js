@@ -282,6 +282,7 @@ function setHistoryDrawer(open){
   const mobile=historyMedia.matches;
   const visible=mobile?open:!historyCollapsed;
   document.body.classList.toggle('history-open',mobile&&open);
+  if(androidNav)androidNav.inert=mobile&&open||document.body.classList.contains('nav-open');
   document.body.classList.toggle('history-collapsed',!mobile&&!visible);
   historyPanel.inert=!visible;
   const toggle=$('#historyToggle');

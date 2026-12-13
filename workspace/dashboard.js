@@ -156,18 +156,26 @@ function priorityPanel(rows){
   }).join(''),sellers?viewPage('sellers'):'<small>Trust score</small>','ranking');
 }
 
-function dashboard(rows){
-  if(!db.data.length)return welcome();
+function dashboardFilters(){
   const f=db.filters;
   const period=f.period==='Custom range'?(f.start||'Start')+' – '+(f.end||'End'):f.period;
-  const filters=[
+  return [
     db.data.some(r=>r.date)||f.period!=='All dates'?btn('period',period,'calendar',f.period==='All dates'?'':'marked'):'',
     ...['category','market','seller'].map((key,i)=>{
       if(!f[key]&&!db.data.some(r=>r[key]))return '';
       return btn('filter',f[key]||['Category','Marketplace','Seller'][i],['layers','store','users'][i],f[key]?'marked':'',key);
     })
   ].join('');
-  const header=`<div class="page-head dash-head">
+}
+
+function dashboard(rows){
+  if(!db.data.length)return welcome();
+  const filters=dashboardFilters();
+  const header=androidNav?`<div class="page-head dash-head"><h1>Dashboard</h1>${runBtn()}</div>
+    <div class="phone-dataset">
+      ${btn('switchData',currentSet().name,'coins','dataset-choice')}
+      ${btn('dashboardTools',filtersActive()?'Filtered':filters?'Filters':'Options','sliders',filtersActive()?'marked':'')}
+    </div>`:`<div class="page-head dash-head">
       <div class="dashboard-heading"><h1>Dashboard</h1>${btn('switchData',currentSet().name,'coins','dataset-choice')}</div>
       ${group(btn('widgets','Customize','sliders')+btn('export','Export','export')+runBtn())}
     </div>
@@ -189,6 +197,13 @@ function dashboard(rows){
 }
 
 Object.assign(actions,{
+  dashboardTools:()=>{
+    const filters=dashboardFilters();
+    show('Dashboard options',`<div class="phone-options">
+      ${filters?'<h3>Filter reviews</h3>'+filters+(filtersActive()?btn('reset','Clear filters','close','bare'):''):''}
+      <h3>Dashboard</h3>${btn('widgets','Customize','sliders')}${btn('export','Export dashboard','export')}
+    </div>`);
+  },
   openCheck:i=>location.assign(router.href('analyzer')+'?classic=1&check='+encodeURIComponent(i)),
   openThread:i=>{navigate('ai');selectChat(i);},
   ratingReviews:v=>navigate('evidence',{field:'rating',value:Number(v)}),
