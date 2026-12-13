@@ -4,6 +4,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import sqlite3
 import time
 from contextlib import asynccontextmanager, closing
@@ -60,8 +61,29 @@ async def lifespan(app):
     yield
 
 
+def allowed_hosts():
+    hosts = {"localhost", "127.0.0.1", "[::1]"}
+    hosts.update(h.strip() for h in os.getenv("CREDORA_ALLOWED_HOSTS", "").split(",") if h.strip())
+    probe = None
+    try:
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        probe.connect(("8.8.8.8", 80))
+        hosts.add(probe.getsockname()[0])
+    except OSError:
+        pass
+    finally:
+        if probe:
+            probe.close()
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            hosts.add(info[4][0])
+    except OSError:
+        pass
+    return sorted(hosts)
+
+
 app = FastAPI(title="Credora", lifespan=lifespan)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts())
 app.include_router(api)
 app.include_router(investigation_tools)
 app.include_router(reviews.api)
@@ -216,19 +238,23 @@ def sign_in_page(request: Request):
     return FileResponse(ROOT / "sign-in.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/mobile", include_in_schema=False)
+@app.get("/mobile/", include_in_schema=False)
+@app.get("/mobile/index.html", include_in_schema=False)
+def legacy_mobile():
+    # Use the canonical root so all pages and API calls stay on the same origin.
+    return RedirectResponse("/", status_code=303, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/")
 @app.get("/index.html", include_in_schema=False)
-def intro(request: Request):
-    if current_user(request):
-        return RedirectResponse("/dashboard", status_code=303, headers={"Cache-Control": "no-store"})
+def intro():
     return FileResponse(ROOT / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/home")
 @app.get("/home.html", include_in_schema=False)
 def home(request: Request):
-    if current_user(request):
-        return RedirectResponse("/dashboard", status_code=303, headers={"Cache-Control": "no-store"})
     return FileResponse(ROOT / "home.html", headers={"Cache-Control": "no-store"})
 
 
