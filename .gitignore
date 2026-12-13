@@ -14,3 +14,9 @@ credora.sqlite3
 # OS / editor
 .DS_Store
 Thumbs.db
+*.sqlite3-*
+*.tmp.npz
+.backups/
+data/reviews.json
+data/.reviews-*
+!.env.example
