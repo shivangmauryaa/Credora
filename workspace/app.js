@@ -83,10 +83,11 @@ sidebar.addEventListener('click',e=>{
 function navLink(id,child=false){
   if(id==='link')
     return `<a class="nav-item ${child?'child':''}" href="/link" target="_blank" rel="noopener" aria-label="Amazon link">${ic('store')}<span class="rail-text">Amazon link</span></a>`;
-  const [name,icon]=id==='help'?['Help & shortcuts','help']:pages[id];
+  const meta=id==='help'?['Help & shortcuts','help']:pages[id];
+  const [name,icon]=meta||[id.charAt(0).toUpperCase()+id.slice(1),'grid'];
   const elem=id==='help'?'button':'a';
   const attr=id==='help'?'data-act="help"':'data-go="'+id+'" href="'+esc(router.href(id))+'"';
-  return `<${elem} class="nav-item ${page===id?'on':''} ${child?'child':''}" ${attr} aria-label="${name}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span class="rail-text">${name}</span></${elem}>`;
+  return `<${elem} class="nav-item ${page===id?'on':''} ${child?'child':''}" ${attr} aria-label="${esc(name)}" ${page===id?'aria-current="page"':''}>${ic(icon)}<span class="rail-text">${esc(name)}</span></${elem}>`;
 }
 function navigation(){
   const tabs=$('#tabs');
